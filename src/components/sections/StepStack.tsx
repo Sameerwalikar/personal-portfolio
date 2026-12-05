@@ -439,7 +439,7 @@ export function StepStack({
     <div
       ref={section}
       className={`relative ${className}`}
-      style={{ height: `calc(${length} * 100svh)` }}
+      style={{ height: `calc(${segCount === SEG_MOBILE ? Math.min(length, 3.1) : length} * 100svh)` }}
     >
       <style>{`
         @keyframes stepstack-marquee {

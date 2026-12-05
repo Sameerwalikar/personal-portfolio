@@ -64,7 +64,7 @@ export function Experience() {
           label: `${item.role} at ${item.company} (${item.period}). ${summaryText}`,
           content: (
             <article
-              className="group flex h-full w-full flex-col justify-between p-6 sm:p-7"
+              className="group flex h-full w-full flex-col justify-between p-5 sm:p-7"
               style={{
                 background: "var(--step-bg, #FFFEFA)",
                 color: "var(--step-ink, #171A17)",
@@ -74,9 +74,9 @@ export function Experience() {
             >
               {/* Top Row: Recognizable Company Logo & Employment Status */}
               <div className="flex flex-col">
-                <div className="mb-5 flex items-start justify-between gap-4">
+                <div className="mb-3 sm:mb-5 flex items-start justify-between gap-3 sm:gap-4">
                   <div
-                    className="flex h-14 w-14 sm:h-[68px] sm:w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1"
+                    className="flex h-12 w-12 sm:h-[68px] sm:w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1"
                     style={{
                       border: "1px solid var(--step-track, #D2D8D0)",
                     }}
@@ -117,14 +117,14 @@ export function Experience() {
 
                 {/* Role Title */}
                 <h3
-                  className="mt-1.5 text-[21px] sm:text-[25px] font-bold leading-[1.18] transition-colors duration-[350ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] text-[color:var(--step-ink,#171A17)] group-hover:text-[color:var(--step-accent,#157A4F)]"
+                  className="mt-1 sm:mt-1.5 text-[18px] sm:text-[25px] font-bold leading-[1.18] transition-colors duration-[350ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] text-[color:var(--step-ink,#171A17)] group-hover:text-[color:var(--step-accent,#157A4F)]"
                 >
                   {item.role}
                 </h3>
 
                 {/* Duration & Location */}
                 <p
-                  className="mt-2 text-[13px] sm:text-[13.5px] font-medium"
+                  className="mt-1.5 sm:mt-2 text-[12px] sm:text-[13.5px] font-medium"
                   style={{ color: "var(--step-mute, #59635B)" }}
                 >
                   {item.period}
@@ -133,7 +133,7 @@ export function Experience() {
 
                 {/* Description */}
                 <p
-                  className="mt-4 text-[14px] sm:text-[15.5px] leading-[1.55]"
+                  className="mt-2.5 sm:mt-4 text-[13px] sm:text-[15.5px] leading-[1.45] sm:leading-[1.55]"
                   style={{ color: "var(--step-mute, #414A43)" }}
                 >
                   {summaryText}
@@ -142,7 +142,7 @@ export function Experience() {
 
               {/* Footer: Technologies & Card Counter */}
               <div
-                className="mt-5 flex items-end justify-between gap-3 pt-4"
+                className="mt-3 sm:mt-5 flex items-end justify-between gap-2 sm:gap-3 pt-3 sm:pt-4"
                 style={{
                   borderTop: "1px solid var(--step-track, #D2D8D0)",
                 }}

@@ -37,12 +37,14 @@
   html {
     scroll-behavior: smooth;
     color-scheme: light;
+    overflow-x: clip;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
     min-height: 100vh;
+    overflow-x: clip;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -74,7 +76,11 @@
       content-visibility: auto;
       contain-intrinsic-size: 1px 700px;
     }
-    #hero {
+    #hero,
+    #experience,
+    #education,
+    #achievements,
+    #contact {
       content-visibility: visible;
     }
   }

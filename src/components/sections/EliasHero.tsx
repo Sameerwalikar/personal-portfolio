@@ -759,11 +759,34 @@ const HeroNavbar = () => {
   const started = useIntroStarted();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileOpen) {
+      document.body.style.overflow = "";
+      return;
+    }
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
+
   const { left, right } = NAV_LINKS;
   const allLinks = [...left, ...right];
 
   return (
     <header className="ea-wrap relative z-30">
+      {mobileOpen && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-20 bg-black/15 sm:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
       <nav aria-label="Main" className="ea-nav">
         <button
           type="button"
@@ -839,7 +862,7 @@ const HeroNavbar = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="sm:hidden absolute inset-x-0 top-full mt-1 rounded-xl border border-[#DDDCD5] bg-[#FBF9F5] p-4 shadow-lg"
+            className="sm:hidden absolute inset-x-0 top-full z-30 mt-1 rounded-xl border border-[#DDDCD5] bg-[#FBF9F5] p-4 shadow-lg"
           >
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
               {allLinks.map((link) => (

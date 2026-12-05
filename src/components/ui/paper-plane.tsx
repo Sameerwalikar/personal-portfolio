@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Mail, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -19,15 +20,16 @@ import { cn } from "@/lib/utils";
    ────────────────────────────────────────────────────────────────────────── */
 
 export type PaperPlaneData = { name: string; email: string; message: string };
+export type EmailMethod = "gmail" | "mailto";
 
 export type PaperPlaneProps = {
   /** Who the letter is addressed to */
   to?: string;
-  /** Synchronous submit handler (e.g. opening native mailto: draft) */
-  onSubmit?: (data: PaperPlaneData) => void;
-  /** Re-open the prepared email draft from the confirmation card */
-  onReopenEmail?: (data: PaperPlaneData) => void;
-  /** Copy prepared recipient + message as a fallback when no email client is configured */
+  /** Default message shown on the folded paper when the visitor leaves the letter blank */
+  defaultMessage?: string;
+  /** Synchronous handler called directly on Gmail / Default Mail selection */
+  onLaunchEmail?: (method: EmailMethod, data: PaperPlaneData) => void;
+  /** Copy recipient email and prepared message to clipboard */
   onCopyFallback?: (data: PaperPlaneData) => Promise<boolean> | boolean;
   /** Headline on the confirmation card */
   sentTitle?: string;
@@ -547,7 +549,8 @@ const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 function fly(rect: DOMRect, tex: HTMLCanvasElement, onDone: () => void) {
   const vw = window.innerWidth,
     vh = window.innerHeight;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const rawDpr = window.devicePixelRatio || 1;
+  const dpr = vw < 768 ? Math.min(1.5, rawDpr) : Math.min(2, rawDpr);
   const wrapEl = document.createElement("div");
   wrapEl.style.cssText = "position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden";
   const cv = document.createElement("canvas");
@@ -713,14 +716,15 @@ function fly(rect: DOMRect, tex: HTMLCanvasElement, onDone: () => void) {
     const tl = ease(span(T.tilt, s));
     const ln = span(T.launch, s);
     const pitch = (-58 * Math.PI) / 180 * tl;
-    const yaw = (-38 * Math.PI) / 180 * tl;
+    const yaw = (vw < 640 ? -28 : -38) * (Math.PI / 180) * tl;
     const roll = Math.sin(s * 7) * 0.16 * ln * (1 - ln) * 4 - (6 * Math.PI) / 180 * tl;
     const k = 1 - 0.12 * tl;
     const lift = -H * 0.22 * tl;
+    const travel = vw < 640 ? Math.max(vw, vh) * 1.8 : Math.max(vw, vh) * 2.4;
     const dist =
       ln < 0.14
         ? -50 * Math.sin((ln / 0.14) * Math.PI * 0.5)
-        : -50 + Math.pow((ln - 0.14) / 0.86, 2.2) * Math.max(vw, vh) * 2.4;
+        : -50 + Math.pow((ln - 0.14) / 0.86, 2.2) * travel;
     const rot = mul(rz(yaw), mul(rx(pitch), ry(roll)));
     const dir = xf(rot, [0, 1, 0]);
     const base = tr(cx0 + dir[0] * dist, cy0 + dir[1] * dist, dir[2] * dist);
@@ -786,16 +790,16 @@ function fly(rect: DOMRect, tex: HTMLCanvasElement, onDone: () => void) {
 type Phase = "write" | "folding" | "sent";
 
 const MAX_NAME_LEN = 100;
-const MAX_EMAIL_LEN = 160;
-const MAX_MSG_LEN = 2000;
+const MAX_EMAIL_LEN = 254;
+const MAX_MSG_LEN = 3000;
 
 export function PaperPlane({
   to = "Sameer",
-  onSubmit,
-  onReopenEmail,
+  defaultMessage = "I came across your portfolio and would love to connect with you. Looking forward to having a conversation and exploring potential opportunities to collaborate.",
+  onLaunchEmail,
   onCopyFallback,
-  sentTitle = "One last little step.",
-  sentDescription = "Your letter is ready. Press Send in your email app to complete its journey.",
+  sentTitle = "Ready for takeoff!",
+  sentDescription = "Your letter is ready in your email app. Just hit Send, and it'll find its way to me.",
   placeholder = "A hello, an idea, an opportunity... I'm all ears.",
   accent = "#189660",
   alignLeft = false,
@@ -806,6 +810,8 @@ export function PaperPlane({
 }: PaperPlaneProps) {
   const sc2 = "pp" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const [phase, setPhase] = React.useState<Phase>("write");
+  const [chooserOpen, setChooserOpen] = React.useState(false);
+  const [lastMethod, setLastMethod] = React.useState<EmailMethod>("gmail");
   const [data, setData] = React.useState<PaperPlaneData>({ name: "", email: "", message: "" });
   const [err, setErr] = React.useState("");
   const [copied, setCopied] = React.useState(false);
@@ -813,6 +819,7 @@ export function PaperPlane({
   const [todayLabel, setTodayLabel] = React.useState("");
   const cardRef = React.useRef<HTMLFormElement | null>(null);
   const dearRef = React.useRef<HTMLParagraphElement | null>(null);
+  const gmailBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const stop = React.useRef<null | (() => void)>(null);
 
   React.useEffect(() => {
@@ -821,6 +828,19 @@ export function PaperPlane({
     );
     return () => stop.current?.();
   }, []);
+
+  React.useEffect(() => {
+    if (!chooserOpen) return;
+    const focusTimer = window.setTimeout(() => gmailBtnRef.current?.focus(), 20);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setChooserOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [chooserOpen]);
 
   const send = (e: React.FormEvent) => {
     e.preventDefault();
@@ -832,12 +852,7 @@ export function PaperPlane({
       message: data.message.trim().slice(0, MAX_MSG_LEN),
     };
 
-    if (!clean.message) {
-      setErr("Write a few words first.");
-      setShake((s) => s + 1);
-      return;
-    }
-    if (!clean.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email)) {
+    if (clean.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean.email)) {
       setErr("Add a valid email so the reply can find you.");
       setShake((s) => s + 1);
       return;
@@ -846,15 +861,15 @@ export function PaperPlane({
     setErr("");
     setCopied(false);
     setData(clean);
+    setChooserOpen(true);
+  };
 
-    // Trigger native email composer synchronously within the user gesture
-    try {
-      onSubmit?.(clean);
-    } catch {
-      setErr("Could not prepare your email draft. Please try again.");
-      setShake((s) => s + 1);
-      return;
-    }
+  const launchWithMethod = (method: EmailMethod) => {
+    setChooserOpen(false);
+    setLastMethod(method);
+
+    // Launch Gmail / default mail app synchronously inside the user's click gesture
+    onLaunchEmail?.(method, data);
 
     const card = cardRef.current;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -869,9 +884,18 @@ export function PaperPlane({
       ? getComputedStyle(dearRef.current).fontFamily
       : 'var(--font-crayon), "Segoe Print", cursive';
     const sansFont = getComputedStyle(card).fontFamily || "ui-sans-serif, system-ui, sans-serif";
-    const monoFont = 'var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace';
+    const monoFont = "var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace";
+    const dpr =
+      window.innerWidth < 768
+        ? Math.min(1.5, window.devicePixelRatio || 1)
+        : Math.min(2, window.devicePixelRatio || 1);
 
-    drawLetter(tex, rect.width, rect.height, Math.min(2, window.devicePixelRatio || 1), clean, to, accent, {
+    const paperData: PaperPlaneData = {
+      ...data,
+      message: data.message || defaultMessage,
+    };
+
+    drawLetter(tex, rect.width, rect.height, dpr, paperData, to, accent, {
       hand: handFont,
       sans: sansFont,
       mono: monoFont,
@@ -912,12 +936,14 @@ export function PaperPlane({
 .${sc2} .pp-msg{all:unset;display:block;width:100%;flex:1;min-height:0;margin-top:0;font-family:var(--font-crayon),"Segoe Print",cursive;font-weight:400;font-size:clamp(18px,5.1cqw,23px);line-height:30px;color:#171412;resize:none;white-space:pre-wrap;overflow:auto}
 .${sc2} .pp-msg::placeholder{color:rgba(23,20,18,.34)}
 .${sc2} .pp-row{display:flex;gap:10px;margin-top:10px}
-.${sc2} .pp-in{all:unset;box-sizing:border-box;flex:1;min-width:0;height:36px;border-bottom:1.5px dashed rgba(23,20,18,.24);font-size:13.5px;color:#171412;padding:0 2px;transition:border-color .2s}
+.${sc2} .pp-in{all:unset;box-sizing:border-box;flex:1;min-width:0;height:38px;border-bottom:1.5px dashed rgba(23,20,18,.24);font-size:16px;color:#171412;padding:0 2px;transition:border-color .2s}
+@media (min-width:640px){.${sc2} .pp-in{font-size:14px;height:36px}}
 .${sc2} .pp-in::placeholder{color:rgba(23,20,18,.4)}
 .${sc2} .pp-in:focus{border-bottom-color:var(--ac)}
 .${sc2} .pp-msg:focus-visible{outline:none}
 .${sc2} .pp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
-.${sc2} .pp-err{font-size:12.5px;font-weight:500;color:#147A4E;min-height:1em}
+.${sc2} .pp-err{font-size:12.5px;font-weight:500;color:#B42318;line-height:1.35;min-height:1em}
+@container (max-width:360px){.${sc2} .pp-slot{aspect-ratio:auto;min-height:490px}.${sc2} .pp-row{flex-direction:column;gap:8px}}
 .${sc2} .pp-send{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 16px;border-radius:999px;background:#171412;color:#FBF9F5;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 8px 18px -10px rgba(23,20,18,.55);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background-color .2s}
 .${sc2} .pp-send:hover:not(:disabled){transform:translateY(-2px);background:var(--ac)}
 .${sc2} .pp-send:hover:not(:disabled) svg{transform:translate(3px,-3px) rotate(-6deg)}
@@ -1012,7 +1038,11 @@ export function PaperPlane({
               <span className="pp-err" role="alert">
                 {err}
               </span>
-              <button type="submit" className="pp-send" disabled={phase === "folding"}>
+              <button
+                type="submit"
+                className="pp-send"
+                disabled={phase === "folding"}
+              >
                 Fold &amp; send
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
                   <path d="M2.5 11.5L21 3.5l-6 17-3.6-6.8z" />
@@ -1031,8 +1061,8 @@ export function PaperPlane({
             <h3>{sentTitle}</h3>
             <p>{sentDescription}</p>
             <div className="pp-actions">
-              {onReopenEmail && (
-                <button type="button" className="pp-primary" onClick={() => onReopenEmail(data)}>
+              {onLaunchEmail && (
+                <button type="button" className="pp-primary" onClick={() => onLaunchEmail(lastMethod, data)}>
                   Open email again
                 </button>
               )}
@@ -1042,12 +1072,107 @@ export function PaperPlane({
             </div>
             {onCopyFallback && (
               <button type="button" className="pp-copy" onClick={handleCopy}>
-                {copied ? "Copied recipient & message!" : "No email app? Copy message"}
+                {copied ? "Copied email & message!" : "Copy email & message"}
               </button>
             )}
           </div>
         )}
       </div>
+
+      {/* Email Application Selection Popup */}
+      {chooserOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#171412]/40 p-4"
+          onClick={() => setChooserOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="email-chooser-title"
+            className="w-full max-w-[380px] rounded-2xl border border-[#DDDCD5] bg-[#FBF9F5] p-6 text-[#171412] shadow-[0_20px_50px_-18px_rgba(23,20,18,0.28)] animate-[fadeIn_180ms_ease-out]"
+            style={{ fontFamily: "var(--font-manrope), ui-sans-serif, sans-serif" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3
+                  id="email-chooser-title"
+                  className="text-lg font-semibold tracking-tight text-[#171412]"
+                >
+                  How should your little note fly?
+                </h3>
+                <p className="mt-1 text-sm text-[#77736C]">
+                  Choose where you&apos;d like to send your letter from.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setChooserOpen(false)}
+                aria-label="Close"
+                className="rounded-lg p-1.5 text-[#77736C] transition-colors hover:bg-[#EFE9DF] hover:text-[#171412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#189660]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-5 flex flex-col gap-2.5">
+              <button
+                ref={gmailBtnRef}
+                type="button"
+                onClick={() => launchWithMethod("gmail")}
+                className="flex w-full items-center gap-3.5 rounded-xl border border-[#DDDCD5] bg-[#F4F2ED]/70 px-4 py-3.5 text-left transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[#189660]/55 hover:bg-[#E1F3E9]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#189660]"
+              >
+                {/* Recognizable Gmail M logo */}
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#DDDCD5] bg-[#FBF9F5]">
+                  <svg width="20" height="16" viewBox="0 0 24 18" fill="none" aria-hidden="true">
+                    <path d="M2 16V4.5l10 7.2 10-7.2V16H17.5V9.2L12 13.1 6.5 9.2V16H2z" fill="#EA4335" />
+                    <path d="M2 4.5C2 3.1 3.6 2.3 4.7 3.1L6.5 4.4V9.2L2 5.9V4.5z" fill="#4285F4" />
+                    <path d="M22 4.5C22 3.1 20.4 2.3 19.3 3.1L17.5 4.4V9.2L22 5.9V4.5z" fill="#34A853" />
+                    <path d="M2 5.9V16h4.5V9.2L2 5.9z" fill="#4285F4" />
+                    <path d="M22 5.9V16h-4.5V9.2L22 5.9z" fill="#34A853" />
+                  </svg>
+                </span>
+                <div className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-[#171412]">
+                    Continue with Gmail
+                  </span>
+                  <span className="block text-xs text-[#77736C]">
+                    Opens Gmail compose in a new tab
+                  </span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => launchWithMethod("mailto")}
+                className="flex w-full items-center gap-3.5 rounded-xl border border-[#DDDCD5] bg-[#F4F2ED]/70 px-4 py-3.5 text-left transition-[border-color,background-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[#189660]/55 hover:bg-[#E1F3E9]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#189660]"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#DDDCD5] bg-[#FBF9F5] text-[#189660]">
+                  <Mail className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-[#171412]">
+                    Open default mail app
+                  </span>
+                  <span className="block text-xs text-[#77736C]">
+                    Uses your device&apos;s mail application
+                  </span>
+                </div>
+              </button>
+            </div>
+
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setChooserOpen(false)}
+                className="rounded-lg px-3 py-1.5 text-xs font-medium text-[#77736C] transition-colors hover:bg-[#EFE9DF] hover:text-[#171412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#189660]"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {watermark && (
         <div className="mt-6 flex justify-center">
           <Watermark href={watermarkHref} />

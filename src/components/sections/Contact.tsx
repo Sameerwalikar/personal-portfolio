@@ -1,68 +1,76 @@
 "use client";
 
 import { useCallback } from "react";
-import { PaperPlane, type PaperPlaneData } from "@/components/ui/paper-plane";
-import { portfolioData } from "@/data/portfolio";
+import { PaperPlane, type EmailMethod, type PaperPlaneData } from "@/components/ui/paper-plane";
 
-function buildMailtoHref(recipient: string, data: PaperPlaneData): string {
-  const senderName = data.name.trim() || "Visitor";
-  const subject = `New message from portfolio — ${senderName}`;
-  const body = [
-    "Hi Sameer,",
-    "",
-    data.message.trim(),
-    "",
-    "Best regards,",
-    senderName,
-    "",
-    `Contact email: ${data.email.trim()}`,
-  ].join("\n");
+const RECIPIENT_EMAIL = "sameerwalikar999@gmail.com";
+const EMAIL_SUBJECT = "Hello Sameer — Connecting through your portfolio";
+const DEFAULT_MESSAGE =
+  "I came across your portfolio and would love to connect with you. Looking forward to having a conversation and exploring potential opportunities to collaborate.";
 
-  return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+function buildEmailContent(data: PaperPlaneData) {
+  const cleanName = data.name.trim();
+  const cleanEmail = data.email.trim();
+  const rawMessage = data.message.trim();
+
+  const messageBody = rawMessage || DEFAULT_MESSAGE;
+  const startsWithGreeting = /^\s*hi\s+sameer\b/i.test(messageBody);
+
+  const lines: string[] = [];
+  if (!startsWithGreeting) {
+    lines.push("Hi Sameer,", "");
+  }
+  lines.push(messageBody, "", "Best regards,");
+  if (cleanName) {
+    lines.push(cleanName);
+  }
+  if (cleanEmail) {
+    lines.push(`Email: ${cleanEmail}`);
+  }
+
+  return {
+    recipient: RECIPIENT_EMAIL,
+    subject: EMAIL_SUBJECT,
+    body: lines.join("\n"),
+  };
 }
 
 export function Contact() {
-  const recipientEmail = portfolioData.person.email;
+  const launchEmail = useCallback((method: EmailMethod, data: PaperPlaneData) => {
+    const { recipient, subject, body } = buildEmailContent(data);
 
-  const openMailtoDraft = useCallback(
-    (data: PaperPlaneData) => {
-      const href = buildMailtoHref(recipientEmail, data);
-      const link = document.createElement("a");
-      link.href = href;
-      link.style.display = "none";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    },
-    [recipientEmail],
-  );
+    if (method === "gmail") {
+      const gmailUrl =
+        `https://mail.google.com/mail/?view=cm&fs=1` +
+        `&to=${encodeURIComponent(recipient)}` +
+        `&su=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
+      window.open(gmailUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
 
-  const copyFallback = useCallback(
-    async (data: PaperPlaneData): Promise<boolean> => {
-      const senderName = data.name.trim() || "Visitor";
-      const text = [
-        `To: ${recipientEmail}`,
-        `Subject: New message from portfolio — ${senderName}`,
-        "",
-        "Hi Sameer,",
-        "",
-        data.message.trim(),
-        "",
-        "Best regards,",
-        senderName,
-        "",
-        `Contact email: ${data.email.trim()}`,
-      ].join("\n");
+    const mailtoUrl =
+      `mailto:${recipient}` +
+      `?subject=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`;
+    const link = document.createElement("a");
+    link.href = mailtoUrl;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }, []);
 
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [recipientEmail],
-  );
+  const copyFallback = useCallback(async (data: PaperPlaneData): Promise<boolean> => {
+    const { recipient, subject, body } = buildEmailContent(data);
+    const fullText = `To: ${recipient}\nSubject: ${subject}\n\n${body}`;
+    try {
+      await navigator.clipboard.writeText(fullText);
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
 
   return (
     <section
@@ -115,8 +123,10 @@ export function Contact() {
               alignLeft
               accent="#189660"
               watermark={false}
-              onSubmit={openMailtoDraft}
-              onReopenEmail={openMailtoDraft}
+              defaultMessage={DEFAULT_MESSAGE}
+              sentTitle="Ready for takeoff!"
+              sentDescription="Your letter is ready in your email app. Just hit Send, and it'll find its way to me."
+              onLaunchEmail={launchEmail}
               onCopyFallback={copyFallback}
             />
           </div>
