@@ -23,8 +23,8 @@
   --color-accent-bright: #2BD78E;
   --color-accent-dim: #147A4E;
   --color-accent-glow: rgba(43, 215, 142, 0.14);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-portfolio), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-portfolio), ui-monospace, monospace;
 }
 
 @layer base {
@@ -41,7 +41,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: var(--font-sans);
+    font-family: var(--font-portfolio), ui-sans-serif, system-ui, sans-serif;
     min-height: 100vh;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;

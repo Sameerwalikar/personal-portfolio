@@ -88,12 +88,15 @@ export const portfolioData: PortfolioData = {
   experience: [
     {
       id: "rivominds",
-      role: "Full Stack Developer Intern",
-      company: "RivoMinds",
+      role: "Founding Engineer / Project Lead",
+      company: "RivoMind",
       period: "Jul 2026 – Present",
       location: "Remote",
       type: "Internship",
       logo: "/images/work/rivomind.png",
+      summary:
+        "Leading engineering for AI-powered HR automation and intelligent enterprise workflows, building LLM-powered systems with production-ready software architecture.",
+      technologies: ["AI / LLM", "Enterprise Workflows", "Full Stack", "Architecture"],
       highlights: [
         "Building production-grade full-stack web applications with modern React and Node.js architecture",
         "Integrating LLM-based AI features and intelligent automation into core product workflows",
@@ -102,15 +105,32 @@ export const portfolioData: PortfolioData = {
       ],
     },
     {
+      id: "rf-intelligence",
+      role: "Full Stack Web Developer",
+      company: "RF Intelligence",
+      period: "Apr 2026 – Jun 2026",
+      logo: "/images/work/rf.png",
+      summary:
+        "Collaborated with a team of four developers to build a workflow automation platform, delivering 15 pages using Next.js, TypeScript and Tailwind CSS.",
+      technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Three.js"],
+      highlights: [
+        "Collaborated with a team of four developers to build a workflow automation platform, delivering 15 pages using Next.js, TypeScript and Tailwind CSS",
+        "Developed the lead-generation funnel and Book-a-Demo flow, including validated demo requests, interactive Three.js/WebGL visualizations and reusable design components",
+      ],
+    },
+    {
       id: "edc-iitd",
       role: "Campus Ambassador & Digital Marketing Intern",
       company: "EDC IIT Delhi",
-      period: "Dec 2025 – Present",
+      period: "Dec 2025 – Feb 2026",
       location: "Presidency University, Bengaluru",
       type: "Internship",
       logo: "/images/work/edc.jpg",
+      summary:
+        "Represented EDC IIT Delhi at Presidency University, supporting entrepreneurship outreach, digital promotion and student engagement.",
+      technologies: ["Outreach", "Digital Marketing", "Leadership"],
       highlights: [
-        "Represent EDC IIT Delhi as the official Campus Ambassador for Presidency University",
+        "Represented EDC IIT Delhi as the official Campus Ambassador for Presidency University",
         "Promoted entrepreneurship events and initiatives, increasing student engagement and participation",
         "Coordinated with the EDC team to support marketing campaigns and community building",
         "Earned Letter of Recommendation as a Top 10% performer across all campus ambassadors",
@@ -124,6 +144,9 @@ export const portfolioData: PortfolioData = {
       location: "Remote",
       type: "Internship",
       logo: "/images/work/zidio.jpg",
+      summary:
+        "Developed a full-stack Excel analytics web application with secure JWT authentication, dynamic 2D and 3D chart visualizations, and an admin dashboard.",
+      technologies: ["Full Stack", "JWT", "2D/3D Charts", "Excel Parsing"],
       highlights: [
         "Developed a full-stack Excel analytics web application with secure JWT authentication",
         "Implemented Excel file upload and data parsing with dynamic 2D and 3D chart visualizations",

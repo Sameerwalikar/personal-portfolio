@@ -31,8 +31,10 @@ export interface Experience {
   role: string;
   company: string;
   period: string;
-  location: string;
-  type: string;
+  location?: string;
+  type?: string;
+  summary?: string;
+  technologies?: string[];
   highlights: string[];
   logo?: string;
 }

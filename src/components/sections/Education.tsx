@@ -62,7 +62,7 @@ function EducationCard({
       {/* Connector dot */}
       <div
         className={cn(
-          "absolute top-7 hidden h-4 w-4 rounded-full border-2 border-background bg-accent shadow-[0_0_12px_rgba(34,197,94,0.7)] md:block",
+          "absolute top-7 hidden h-4 w-4 rounded-full border-2 border-background bg-[#2BD78E] md:block",
           isLeft ? "-right-[calc(2rem+7px)]" : "-left-[calc(2rem+7px)]",
         )}
         aria-hidden
@@ -149,7 +149,7 @@ function ExperienceCard({
       {/* Connector dot */}
       <div
         className={cn(
-          "absolute top-7 hidden h-4 w-4 rounded-full border-2 border-background bg-accent shadow-[0_0_12px_rgba(34,197,94,0.7)] md:block",
+          "absolute top-7 hidden h-4 w-4 rounded-full border-2 border-background bg-[#2BD78E] md:block",
           isLeft ? "-right-[calc(2rem+7px)]" : "-left-[calc(2rem+7px)]",
         )}
         aria-hidden
@@ -164,17 +164,17 @@ function ExperienceCard({
         aria-hidden
       />
 
-      <div className="glass glow-ring rounded-2xl p-6 transition-all duration-300 hover:border-accent/40 hover:shadow-[0_0_30px_rgba(34,197,94,0.15)]">
+      <div className="glass glow-ring rounded-2xl p-6 transition-all duration-300 hover:border-accent/40">
         {/* Header */}
         <div className={cn("mb-4 flex items-start gap-3", isLeft && "md:flex-row-reverse")}>
-          <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl border border-border/60 bg-surface-elevated">
+          <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl border border-border bg-surface-elevated">
             {item.logo ? (
               <Image
                 src={item.logo}
                 alt={`${item.company} logo`}
                 fill
                 sizes="48px"
-                className="object-cover"
+                className="object-contain p-1"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center">
@@ -184,10 +184,10 @@ function ExperienceCard({
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <Badge variant="accent" className="text-xs">{item.type}</Badge>
+              {item.type && <Badge variant="accent" className="text-xs">{item.type}</Badge>}
               {item.period.includes("Present") && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 border border-accent/20 px-2 py-0.5 text-xs text-accent">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" aria-hidden />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#E1F3E9] border border-accent/25 px-2 py-0.5 text-xs text-accent">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2BD78E]" aria-hidden />
                   Current
                 </span>
               )}
@@ -203,10 +203,12 @@ function ExperienceCard({
             <Calendar className="h-3.5 w-3.5 text-accent/70" aria-hidden />
             {item.period}
           </span>
-          <span className="flex items-center gap-1.5 text-xs text-muted">
-            <MapPin className="h-3.5 w-3.5 text-accent/70" aria-hidden />
-            {item.location}
-          </span>
+          {item.location && (
+            <span className="flex items-center gap-1.5 text-xs text-muted">
+              <MapPin className="h-3.5 w-3.5 text-accent/70" aria-hidden />
+              {item.location}
+            </span>
+          )}
         </div>
 
         {/* Highlights */}

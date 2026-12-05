@@ -778,7 +778,7 @@ const HeroNavbar = () => {
         <a
           href={BRAND.href}
           onClick={() => setMobileOpen(false)}
-          className="ea-nav-logo font-ea-display text-ea-accent-ink overflow-y-clip leading-none font-black tracking-[-0.045em] uppercase"
+          className="ea-nav-logo font-ea-sans text-ea-accent-ink overflow-y-clip leading-none font-black tracking-[-0.045em] uppercase"
         >
           <m.span
             className="block"
@@ -1017,7 +1017,7 @@ const Envelope = ({ date }: EnvelopeProps) => {
         <span className="ea-envelope-flap-shape" />
       </m.span>
       <m.span
-        className="ea-wax-seal font-ea-display"
+        className="ea-wax-seal font-ea-sans"
         initial={{ transform: "scale(2.2)", opacity: 0 }}
         animate={{ transform: "scale(1)", opacity: 1 }}
         transition={timing(2.25, 0.55)}
@@ -1384,7 +1384,7 @@ const FeaturedBook = () => {
                       <span className="ea-book-title-group">
                         {book.coverKicker && (
                           <span
-                            className="ea-book-kicker font-ea-display"
+                            className="ea-book-kicker font-ea-sans"
                             style={{ fontSize: `${kickerFontCqh}cqh` }}
                           >
                             {book.coverKicker.map((line) => (
@@ -1395,7 +1395,7 @@ const FeaturedBook = () => {
                           </span>
                         )}
                         <span
-                          className="ea-book-title font-ea-display"
+                          className="ea-book-title font-ea-sans"
                           style={{ fontSize: `${titleFontCqh}cqh` }}
                         >
                           {book.coverLines.map((line) => (
@@ -1411,7 +1411,7 @@ const FeaturedBook = () => {
                     </span>
                     <span className="ea-book-cover-inside">
                       <span className="ea-book-page-chapter">{book.chapter}</span>
-                      <span className="ea-book-inside-title font-ea-display">
+                      <span className="ea-book-inside-title font-ea-sans">
                         {book.chapterTitle}
                       </span>
                     </span>
@@ -1725,8 +1725,8 @@ const BLOCK_CSS = `
   --color-ea-paper: #EFE9DF;
 
   --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-ea-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
-  --font-ea-mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+  --font-ea-sans: var(--font-portfolio), ui-sans-serif, system-ui, sans-serif;
+  --font-ea-mono: var(--font-portfolio), ui-monospace, monospace;
 }
 
 @layer utilities {

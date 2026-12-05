@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { portfolioData } from "@/data/portfolio";
 import { ScrollProvider } from "@/components/layout/scroll-provider";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const portfolioFont = localFont({
+  src: "../../font/Pencilpetefont-844B.otf",
+  weight: "400",
+  style: "normal",
+  variable: "--font-portfolio",
+  display: "swap",
 });
 
 const { person } = portfolioData;
@@ -51,16 +49,15 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        {/* Inter 900 is retained exclusively for the protected SAMEER WALIKAR hero display typography */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${portfolioFont.variable} antialiased`}>
         <ScrollProvider>
           <Header />
           <main>{children}</main>
