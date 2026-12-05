@@ -32,27 +32,53 @@ const crayonFont = localFont({
 const { person } = portfolioData;
 
 export const metadata: Metadata = {
-  title: `${person.fullName} | ${person.title}`,
-  description: person.summary,
-  keywords: [
-    "Sameer Walikar",
-    "Full Stack Developer",
-    "React",
-    "Next.js",
-    "Blockchain",
-    "Bengaluru",
-    "Computer Engineering",
-  ],
-  authors: [{ name: person.fullName }],
-  openGraph: {
-    title: `${person.fullName} | ${person.title}`,
-    description: person.heroTagline,
-    type: "website",
-    locale: "en_IN",
+  metadataBase: new URL("https://sameerwalikar.tech"),
+  title: {
+    default: "Sameer Walikar | Full Stack Developer & AI Engineer",
+    template: "%s | Sameer Walikar",
+  },
+  description:
+    "Explore Sameer Walikar's portfolio featuring full-stack development, autonomous AI agents, intelligent automation, software engineering projects, experience and achievements.",
+  authors: [{ name: person.fullName, url: "https://sameerwalikar.tech" }],
+  creator: person.fullName,
+  publisher: person.fullName,
+  alternates: {
+    canonical: "/",
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "https://sameerwalikar.tech/",
+    siteName: person.fullName,
+    title: "Sameer Walikar | Full Stack Developer & AI Engineer",
+    description:
+      "Explore Sameer Walikar's portfolio featuring full-stack development, autonomous AI agents, intelligent automation, software engineering projects, experience and achievements.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Sameer Walikar — Full Stack Developer & AI Engineer",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sameer Walikar | Full Stack Developer & AI Engineer",
+    description:
+      "Explore Sameer Walikar's portfolio featuring full-stack development, autonomous AI agents, intelligent automation, software engineering projects, experience and achievements.",
+    images: ["/og-image.png"],
   },
 };
 

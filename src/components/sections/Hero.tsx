@@ -98,7 +98,7 @@ export function Hero() {
       }}
       portrait={{
         src: "/profile.webp",
-        alt: "Sameer Walikar — Full Stack and AI Developer",
+        alt: "Sameer Walikar, software developer and AI engineer",
         width: 428,
         height: 708,
       }}

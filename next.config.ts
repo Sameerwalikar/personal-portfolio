@@ -41,6 +41,16 @@ const nextConfig: NextConfig = {
   compiler: {
     styledComponents: true,
   },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "sameerwalikar-portfolio.vercel.app" }],
+        destination: "https://sameerwalikar.tech/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
