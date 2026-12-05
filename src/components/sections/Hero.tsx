@@ -92,7 +92,7 @@ export function Hero() {
       name={{ first: "SAMEER", last: "WALIKAR" }}
       intro={{
         roles: ["FULL STACK", "AI", "ENGINEER"],
-        headline: ["Building software", "that thinks, acts", "and solves."],
+        headline: [],
         description:
           "I'm a Computer Engineering student from India, building full-stack applications, autonomous AI agents and intelligent systems that solve real-world problems.",
       }}

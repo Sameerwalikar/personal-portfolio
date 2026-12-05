@@ -11,10 +11,10 @@ interface ProjectShowcaseProps {
   heading?: string;
 }
 
-const PREVIEW_WIDTH = 456;
-const PREVIEW_HEIGHT = Math.round((PREVIEW_WIDTH * 9) / 16); // 256px (16:9)
+const PREVIEW_WIDTH = 496;
+const PREVIEW_HEIGHT = Math.round((PREVIEW_WIDTH * 9) / 16); // 279px (16:9)
 const CURSOR_OFFSET = 24;
-const LERP = 0.135;
+const LERP = 0.14;
 
 export function ProjectShowcase({
   projects,
@@ -62,17 +62,23 @@ export function ProjectShowcase({
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
+    if (previewRef.current) {
+      previewRef.current.style.willChange = "auto";
+    }
   }, []);
 
-  const applyTransform = useCallback((x: number, y: number) => {
+  const applyTransform = useCallback((x: number, y: number, snap = false) => {
     const el = previewRef.current;
     if (!el) return;
-    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    // Snap to integer pixels on settle to prevent sub-pixel resampling blur on UI text
+    const px = snap ? Math.round(x) : Math.round(x * 2) / 2;
+    const py = snap ? Math.round(y) : Math.round(y * 2) / 2;
+    el.style.transform = `translate3d(${px}px, ${py}px, 0)`;
   }, []);
 
   const tick = useCallback(() => {
     if (!isVisibleRef.current || !isInViewportRef.current || document.hidden) {
-      rafRef.current = null;
+      stopRaf();
       return;
     }
 
@@ -84,11 +90,11 @@ export function ProjectShowcase({
     const dx = tx - cx;
     const dy = ty - cy;
 
-    if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) {
+    if (Math.abs(dx) < 0.35 && Math.abs(dy) < 0.35) {
       currentPos.current.x = tx;
       currentPos.current.y = ty;
-      applyTransform(tx, ty);
-      rafRef.current = null;
+      applyTransform(tx, ty, true);
+      stopRaf();
       return;
     }
 
@@ -96,10 +102,10 @@ export function ProjectShowcase({
     const nextY = cy + dy * LERP;
     currentPos.current.x = nextX;
     currentPos.current.y = nextY;
-    applyTransform(nextX, nextY);
+    applyTransform(nextX, nextY, false);
 
     rafRef.current = window.requestAnimationFrame(tick);
-  }, [applyTransform]);
+  }, [applyTransform, stopRaf]);
 
   const wakeRaf = useCallback(() => {
     if (
@@ -110,12 +116,14 @@ export function ProjectShowcase({
     ) {
       return;
     }
+    if (previewRef.current) {
+      previewRef.current.style.willChange = "transform";
+    }
     if (rafRef.current === null) {
       rafRef.current = window.requestAnimationFrame(tick);
     }
   }, [reducedMotion, tick]);
 
-  // Prepare images as section approaches viewport and pause preview/RAF when offscreen or hidden
   useEffect(() => {
     const sec = sectionRef.current;
     if (!sec) return;
@@ -180,16 +188,14 @@ export function ProjectShowcase({
     const w = Math.min(PREVIEW_WIDTH, vw - 32);
     const h = Math.round((w * 9) / 16);
 
-    // Flip horizontally if cursor is near the right edge
     let x = clientX + CURSOR_OFFSET;
     if (x + w > vw - 16) {
       x = clientX - w - CURSOR_OFFSET;
     }
-    x = Math.max(16, Math.min(x, vw - w - 16));
+    x = Math.round(Math.max(16, Math.min(x, vw - w - 16)));
 
-    // Flip/clamp vertically so preview stays inside viewport and below sticky navbar
     let y = clientY - h * 0.5;
-    y = Math.max(84, Math.min(y, vh - h - 16));
+    y = Math.round(Math.max(84, Math.min(y, vh - h - 16)));
 
     return { x, y };
   }, []);
@@ -203,7 +209,7 @@ export function ProjectShowcase({
 
       if (!isVisibleRef.current || reducedMotion) {
         currentPos.current = next;
-        applyTransform(next.x, next.y);
+        applyTransform(next.x, next.y, true);
       }
 
       isVisibleRef.current = true;
@@ -223,7 +229,7 @@ export function ProjectShowcase({
 
       if (reducedMotion) {
         currentPos.current = next;
-        applyTransform(next.x, next.y);
+        applyTransform(next.x, next.y, true);
       } else {
         wakeRaf();
       }
@@ -277,7 +283,8 @@ export function ProjectShowcase({
                       src={project.image}
                       alt={project.imageAlt}
                       fill
-                      sizes="(max-width: 767px) 100vw, 456px"
+                      quality={95}
+                      sizes="(max-width: 767px) 100vw, 1000px"
                       className="object-contain"
                     />
                   </div>
@@ -296,7 +303,6 @@ export function ProjectShowcase({
                         aria-hidden="true"
                       />
                     </div>
-                    {/* Expanding thin green underline on desktop hover */}
                     <span
                       aria-hidden="true"
                       className="mt-1 hidden h-[1.5px] w-0 bg-accent transition-[width] duration-[320ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] md:block md:group-hover:w-full"
@@ -325,7 +331,7 @@ export function ProjectShowcase({
           <div
             ref={previewRef}
             aria-hidden="true"
-            className="pointer-events-none fixed top-0 left-0 z-40 will-change-transform"
+            className="pointer-events-none fixed top-0 left-0 z-40"
             style={{
               width: `min(${PREVIEW_WIDTH}px, calc(100vw - 32px))`,
               height: `${PREVIEW_HEIGHT}px`,
@@ -337,7 +343,7 @@ export function ProjectShowcase({
                   ? "scale-100 opacity-100"
                   : reducedMotion
                     ? "scale-100 opacity-0"
-                    : "scale-[0.94] opacity-0"
+                    : "scale-[0.95] opacity-0"
               }`}
             >
               {projects.map((project, index) => (
@@ -351,7 +357,8 @@ export function ProjectShowcase({
                     src={project.image}
                     alt=""
                     fill
-                    sizes="456px"
+                    quality={95}
+                    sizes="(max-width: 767px) 100vw, 1000px"
                     className="object-contain"
                   />
                 </div>

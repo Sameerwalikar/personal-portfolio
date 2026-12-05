@@ -40,8 +40,8 @@ type Props = {
   className?: string;
 };
 
-const SEG_DESKTOP = 10;
-const SEG_MOBILE = 6;
+const SEG_DESKTOP = 8;
+const SEG_MOBILE = 5;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
@@ -53,7 +53,7 @@ function Face({ step }: { step: Step }) {
     <>
       <div className="absolute inset-0">{step.content}</div>
       <div
-        className="absolute inset-0"
+        className="pointer-events-none absolute inset-0"
         style={{
           ["--step-bg" as string]: "var(--tint)",
           ["--step-ink" as string]: "var(--tint-ink)",
@@ -66,7 +66,6 @@ function Face({ step }: { step: Step }) {
       >
         {step.content}
       </div>
-      {/* Restrained curl shade so text stays crisp during entrance */}
       <span
         className="pointer-events-none absolute inset-0"
         style={{
@@ -74,7 +73,6 @@ function Face({ step }: { step: Step }) {
           opacity: "var(--sh)",
         }}
       />
-      {/* Subtle stack dimming for earlier cards underneath */}
       <span
         className="pointer-events-none absolute inset-0 bg-[#14231A]"
         style={{ opacity: "var(--dim)" }}
@@ -132,6 +130,7 @@ export function StepStack({
   const panel = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [segCount, setSegCount] = useState(SEG_DESKTOP);
+  const [marqueeActive, setMarqueeActive] = useState(false);
 
   const settings = useRef({ aspect, curl, bounce, seg: SEG_DESKTOP });
 
@@ -170,8 +169,6 @@ export function StepStack({
     if (!sec || !pane) return;
 
     const els = [...pane.querySelectorAll<HTMLDivElement>("[data-step]")];
-    const band = pane.querySelector<HTMLDivElement>("[data-band]");
-    const unit = pane.querySelector<HTMLSpanElement>("[data-unit]");
     const deck = pane.querySelector<HTMLDivElement>("[data-deck]");
     const n = els.length;
     if (n === 0) return;
@@ -186,28 +183,26 @@ export function StepStack({
       dim: "",
       fill: "",
       flat: null as boolean | null,
+      wc: "",
     }));
 
     let raf = 0;
     let active = true;
     let running = false;
-    let visible = true;
+    let visible = false;
     let hidden = document.hidden;
     let then = performance.now();
-    let clock = 0;
-    let P = -1;
     let lastP = 0;
-    let lastPWrite = "";
-    let lastBandTf = "";
     let W = 0;
     let H = 0;
+    let secScrollRange = 1;
     let size = { w: 0, h: 0 };
-    let unitW = 1;
 
     const layout = () => {
       if (!active) return;
       W = pane.clientWidth;
       H = pane.clientHeight;
+      secScrollRange = Math.max(1, sec.offsetHeight - H);
       const { aspect: currentAspect } = settings.current;
       const w =
         W < 640
@@ -221,7 +216,6 @@ export function StepStack({
         el.style.margin = `${-size.h / 2}px 0 0 ${-w / 2}px`;
       });
 
-      unitW = unit?.offsetWidth || 1;
       if (deck) deck.style.perspective = `${Math.max(900, W * 0.95)}px`;
     };
 
@@ -231,33 +225,25 @@ export function StepStack({
         return;
       }
 
-      const dt = Math.min(0.05, Math.max(0.001, (now - then) / 1000));
+      const dt = Math.min(0.033, Math.max(0.001, (now - then) / 1000));
       then = now;
-      clock += dt;
       const { curl: currentCurl, bounce: currentBounce, seg: currentSeg } = settings.current;
 
-      const rect = sec.getBoundingClientRect();
-      const target = clamp(-rect.top / Math.max(1, rect.height - H));
-      P = P < 0 ? target : P + (target - P) * (1 - Math.exp(-dt * 6));
-
-      const pStr = P.toFixed(4);
-      if (pStr !== lastPWrite) {
-        pane.style.setProperty("--p", pStr);
-        lastPWrite = pStr;
-      }
-
+      // Single layout read per frame; no extra exponential smoothing on top of Lenis
+      const rectTop = sec.getBoundingClientRect().top;
+      const P = clamp(-rectTop / secScrollRange);
       const speed = (P - lastP) / Math.max(dt, 1e-3);
       lastP = P;
 
-      // 4-card sequence: first card starts rising early (0.04) and fourth card settles cleanly before 0.90
       const FIRST = 0.04;
       const LAST = 0.90;
       const GAP = n > 1 ? (LAST - FIRST) / n : LAST - FIRST;
       const RISE = Math.min(0.11, GAP * 0.72);
 
-      const k = 110;
+      const k = 125;
       const c = 2 * Math.sqrt(k) * (1 - currentBounce * 0.55);
       const sub = Math.ceil(dt / 0.008);
+      let settled = true;
 
       for (let i = 0; i < n; i++) {
         const goal = clamp((P - FIRST - i * GAP) / RISE);
@@ -267,13 +253,19 @@ export function StepStack({
           s.v += (k * (goal - s.x) - c * s.v) * h;
           s.x += s.v * h;
         }
+        if (Math.abs(goal - s.x) > 0.0012 || Math.abs(s.v) > 0.0012) {
+          settled = false;
+        }
       }
 
-      const leanGoal = clamp(speed * 24, -1, 1);
+      const leanGoal = clamp(speed * 22, -1, 1);
       for (let q = 0; q < sub; q++) {
         const h = dt / sub;
-        lean.v += (40 * (leanGoal - lean.x) - 2 * Math.sqrt(40) * 0.7 * lean.v) * h;
+        lean.v += (45 * (leanGoal - lean.x) - 2 * Math.sqrt(45) * 0.78 * lean.v) * h;
         lean.x += lean.v * h;
+      }
+      if (Math.abs(leanGoal - lean.x) > 0.002 || Math.abs(lean.v) > 0.002) {
+        settled = false;
       }
 
       for (let i = 0; i < n; i++) {
@@ -287,6 +279,10 @@ export function StepStack({
             el.style.visibility = "hidden";
             cache.vis = "hidden";
           }
+          if (cache.wc !== "auto") {
+            el.style.willChange = "auto";
+            cache.wc = "auto";
+          }
           continue;
         }
 
@@ -295,18 +291,20 @@ export function StepStack({
           cache.vis = "visible";
         }
 
+        const wantWc = settled ? "auto" : "transform";
+        if (cache.wc !== wantWc) {
+          el.style.willChange = wantWc;
+          cache.wc = wantWc;
+        }
+
         let over = 0;
         for (let j = i + 1; j < n; j++) over += clamp(spring[j].x);
         const back = over;
-        const rest = up * (1 - Math.min(1, back));
 
-        const sway = Math.sin(clock * 0.8 + i * 1.7);
-        const y = (1 - x) * (H / 2 + size.h * 0.95) - back * size.h * 0.055 + sway * 2.5 * rest;
-        const z = Math.sin(Math.PI * up) * 52;
+        const y = (1 - x) * (H / 2 + size.h * 0.95) - back * size.h * 0.055;
+        const z = Math.sin(Math.PI * up) * 48;
         const rx = 12 * (1 - up) + lean.x * 7 * up;
-        const rz =
-          (i % 2 ? 1 : -1) * 6 * (1 - up) ** 1.5 +
-          Math.sin(clock * 0.6 + i * 1.3) * 0.7 * rest;
+        const rz = (i % 2 ? 1 : -1) * 6 * (1 - up) ** 1.5;
         const scale = 1 - back * 0.045;
 
         const tf = `translate3d(0, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rx.toFixed(
@@ -325,10 +323,14 @@ export function StepStack({
           cache.c = cStr;
         }
 
-        const flat = bend < 0.3;
+        const flat = bend < 0.35;
         if (flat !== cache.flat) {
-          (el.children[0] as HTMLElement).style.visibility = flat ? "hidden" : "";
-          (el.children[1] as HTMLElement).style.visibility = flat ? "" : "hidden";
+          const curlLayer = el.children[0] as HTMLElement;
+          const flatLayer = el.children[1] as HTMLElement;
+          // Hide curl subtree with display:none when flat so browser skips compositing 8 strip layers
+          curlLayer.style.display = flat ? "none" : "block";
+          flatLayer.style.visibility = flat ? "visible" : "hidden";
+          flatLayer.style.pointerEvents = flat ? "auto" : "none";
           cache.flat = flat;
         }
 
@@ -351,16 +353,11 @@ export function StepStack({
         }
       }
 
-      if (band && unitW > 0) {
-        const bx = -(((P * W * 2.2 + clock * 22) % unitW) + unitW);
-        const bandTf = `translate3d(${bx.toFixed(1)}px, 0, 0)`;
-        if (bandTf !== lastBandTf) {
-          band.style.transform = bandTf;
-          lastBandTf = bandTf;
-        }
+      if (!settled && visible && !hidden) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        running = false;
       }
-
-      raf = requestAnimationFrame(frame);
     };
 
     const wake = () => {
@@ -377,8 +374,11 @@ export function StepStack({
       }
     };
 
+    const handleScroll = () => wake();
+
     const handleVisibility = () => {
       hidden = document.hidden;
+      setMarqueeActive(visible && !hidden);
       if (hidden) stop();
       else wake();
     };
@@ -386,10 +386,11 @@ export function StepStack({
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
+        setMarqueeActive(visible && !hidden);
         if (visible) wake();
         else stop();
       },
-      { rootMargin: "100px" },
+      { rootMargin: "120px" },
     );
 
     const ro = new ResizeObserver(() => {
@@ -399,14 +400,10 @@ export function StepStack({
 
     io.observe(sec);
     ro.observe(pane);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     document.addEventListener("visibilitychange", handleVisibility);
 
     layout();
-    document.fonts.ready.then(() => {
-      if (!active) return;
-      layout();
-      wake();
-    });
     wake();
 
     return () => {
@@ -414,6 +411,7 @@ export function StepStack({
       stop();
       io.disconnect();
       ro.disconnect();
+      window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [steps.length, reducedMotion, segCount]);
@@ -443,6 +441,13 @@ export function StepStack({
       className={`relative ${className}`}
       style={{ height: `calc(${length} * 100svh)` }}
     >
+      <style>{`
+        @keyframes stepstack-marquee {
+          from { transform: translate3d(0, 0, 0); }
+          to { transform: translate3d(-50%, 0, 0); }
+        }
+      `}</style>
+
       <div
         ref={panel}
         className="sticky top-0 h-svh overflow-hidden pt-16"
@@ -451,23 +456,25 @@ export function StepStack({
             "--tint": tint,
             "--tint-ink": tintInk,
             "--radius": `${radius}px`,
-            "--p": 0,
           } as CSSProperties
         }
       >
         {children}
 
-        {/* Darker, crisp green EXPERIENCE marquee behind cards */}
+        {/* Pure GPU-composited CSS marquee — pauses automatically when offscreen or hidden */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden select-none"
         >
           <div
-            data-band
-            className={`flex w-max whitespace-nowrap will-change-transform ${marqueeClassName}`}
+            className={`flex w-max whitespace-nowrap ${marqueeClassName}`}
+            style={{
+              animation: "stepstack-marquee 26s linear infinite",
+              animationPlayState: marqueeActive ? "running" : "paused",
+            }}
           >
-            {[0, 1, 2, 3, 4].map((u) => (
-              <span key={u} data-unit={u === 0 ? "" : undefined} className="flex items-center">
+            {[0, 1, 2, 3].map((u) => (
+              <span key={u} className="flex items-center">
                 {marquee}
                 <span
                   className="mx-[0.35em] inline-block h-[0.16em] w-[0.16em] rounded-full"
@@ -489,14 +496,14 @@ export function StepStack({
             <div
               key={i}
               data-step
-              className="pointer-events-auto absolute top-0 left-0 will-change-transform [transform-style:preserve-3d]"
+              className="pointer-events-auto absolute top-0 left-0 [transform-style:preserve-3d]"
               style={{ visibility: "hidden", transformOrigin: "50% 0%" }}
             >
-              <div className="absolute inset-0 [transform-style:preserve-3d]">
+              <div className="pointer-events-none absolute inset-0 [transform-style:preserve-3d]">
                 <Strip step={step} k={0} seg={segCount} />
               </div>
               <div
-                className="absolute inset-0 overflow-hidden"
+                className="pointer-events-none absolute inset-0 overflow-hidden"
                 style={{
                   borderRadius: "var(--radius)",
                   visibility: "hidden",

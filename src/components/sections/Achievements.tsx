@@ -1,100 +1,155 @@
+"use client";
 
-import React from "react";
-import Image from "next/image";
-import { Trophy, Medal, Award, FileText, Users } from "lucide-react";
-import { portfolioData } from "@/data/portfolio";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { BentoGrid, BentoCard } from "@/components/ui/bento-grid";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import type { FolderSheet } from "@/components/sections/FrostedFolderLookbook";
+
+const FrostedFolderLookbook = dynamic(
+  () => import("@/components/sections/FrostedFolderLookbook"),
+  { ssr: false },
+);
+
+const ACHIEVEMENT_SHEETS: FolderSheet[] = [
+  {
+    image: "/images/achievement/bwai.jpg",
+    alt: "Build with AI International 24-Hour Hackathon — 1st Runner-Up",
+    title: "Build with AI",
+    code: "1st Runner-Up · 118 Teams",
+    detail:
+      "24 hours of relentless building, debugging, and problem-solving. Team Neon Noodles secured second place among 118 competing teams.",
+    category: "Hackathon",
+  },
+  {
+    image: "/images/achievement/gdg.jpg",
+    alt: "Backend Heist hosted by GDG On Campus Presidency University — 3rd Place",
+    title: "Backend Heist",
+    code: "3rd Place · GDG",
+    detail:
+      "Turned backend engineering knowledge into practical solutions, securing third place in a real-world technical challenge hosted by GDG On Campus, Presidency University.",
+    category: "Technical Competition",
+  },
+  {
+    image: "/images/achievement/hackprix.jpg",
+    alt: "HackPrix Season 2 in Hyderabad — Top 50 of 560 Teams",
+    title: "HackPrix Season 2",
+    code: "Top 50 of 560 Teams",
+    detail:
+      "Shortlisted among the top 50 teams at HackPrix in Hyderabad, transforming ambitious ideas into working prototypes under demanding deadlines.",
+    category: "Hackathon",
+    objectPosition: "50% 25%",
+  },
+  {
+    image: "/images/achievement/aws.jpg",
+    alt: "AWS Innovation Challenge 2026 — 3rd Place",
+    title: "AWS Innovation Challenge",
+    code: "3rd Place · 30-Hour Hackathon",
+    detail:
+      "Built OFFLYNE, an offline UPI payment solution designed to enable seamless transactions without internet connectivity, securing third place at the AWS Innovation Challenge 2026.",
+    category: "Cloud & FinTech",
+    organizer: "AWS Student Builder Group, Presidency University",
+  },
+  {
+    image: "/images/achievement/buildforbanglore.jpeg",
+    alt: "Build for Bangalore hackathon at REVA University — Top 10 of 700+ Teams",
+    title: "Build for Bangalore",
+    code: "Top 10 · 700+ Teams",
+    detail:
+      "Advanced from over 700 competing teams to the top 100 and ultimately the top 10 at Google's hackathon hosted at REVA University, earning Google goodies.",
+    category: "Hackathon",
+    objectPosition: "50% 20%",
+  },
+  {
+    image: "/images/achievement/techsummit.jpeg",
+    alt: "Bengaluru Tech Summit 2025 — VIP Attendee",
+    title: "Bengaluru Tech Summit 2025",
+    code: "VIP Attendee",
+    detail:
+      "Explored emerging technologies, ambitious startups, innovative products, and unconventional ideas as a VIP attendee at Bengaluru Tech Summit 2025.",
+    category: "Technology Conference",
+    objectPosition: "50% 25%",
+  },
+  {
+    image: "/images/achievement/pes.jpeg",
+    alt: "PES University Agentathon — Top 6 Finalist",
+    title: "PES Agentathon",
+    code: "Top 6 Finalist",
+    detail:
+      "Reached the top six at PES University's Agentathon, putting AI agent development and rapid problem-solving skills to the test.",
+    category: "AI Agent Hackathon",
+  },
+];
 
 export function Achievements() {
-  const { achievements } = portfolioData;
+  const sectionRef = useRef<HTMLElement>(null);
+  const [shouldLoadFolder, setShouldLoadFolder] = useState(false);
 
-  // Map achievement IDs to icons and images
-  const cardData = achievements.map((achievement) => {
-    let Icon = Award;
-    let imageSrc = "";
-    let gridClass = "";
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
 
-    switch (achievement.id) {
-      case "backend-heist":
-        Icon = Trophy;
-        imageSrc = "/images/achievement/gdg.jpg";
-        gridClass = "lg:col-span-2 lg:row-span-1";
-        break;
-      case "build-with-ai":
-        Icon = Trophy;
-        imageSrc = "/images/achievement/bwai.jpg";
-        gridClass = "lg:col-span-1 lg:row-span-2 h-full lg:h-[45rem]";
-        break;
-      case "sih-2025":
-        Icon = Medal;
-        imageSrc = "/images/achievement/sih.jpg";
-        gridClass = "lg:col-span-1 lg:row-span-1";
-        break;
-      case "edc-lor":
-        Icon = FileText;
-        imageSrc = "/images/achievement/lor.jpg";
-        gridClass = "lg:col-span-1 lg:row-span-1";
-        break;
-      case "techbizz":
-        Icon = Users;
-        imageSrc = ""; // No image, gradient background instead
-        gridClass = "lg:col-span-2 lg:row-span-1";
-        break;
-      default:
-        Icon = Award;
-        imageSrc = "";
-        gridClass = "lg:col-span-1 lg:row-span-1";
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoadFolder(true);
+      return;
     }
 
-    return {
-      ...achievement,
-      Icon,
-      imageSrc,
-      gridClass,
-    };
-  });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoadFolder(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <section id="achievements" className="py-24 sm:py-32" aria-labelledby="achievements-heading">
-      <div className="section-container">
-        <SectionHeading
-          eyebrow="Achievements"
-          title="Recognition & Impact"
-          description="Hackathon wins, national competition rankings, and leadership recognition from industry partners."
-        />
+    <section
+      ref={sectionRef}
+      id="achievements"
+      className="bg-background py-20 sm:py-28"
+      aria-labelledby="achievements-heading"
+    >
+      <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-8">
+        <h2
+          id="achievements-heading"
+          className="mb-8 text-2xl font-medium tracking-tight text-foreground sm:mb-10 sm:text-[28px]"
+        >
+          Achievements
+        </h2>
 
-        <BentoGrid className="lg:grid-rows-3 lg:auto-rows-auto">
-          {cardData.map((card) => {
-            const background = card.imageSrc ? (
-              <div className="absolute inset-0 w-full h-full opacity-15 group-hover:opacity-20 group-hover:scale-105 transition-all duration-500">
-                <Image
-                  src={card.imageSrc}
-                  alt={card.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  className="object-cover"
-                  priority={card.id === "backend-heist" || card.id === "build-with-ai"}
-                />
-              </div>
-            ) : (
-              <div className="absolute inset-0 bg-[#E1F3E9]/50 transition-all duration-300 group-hover:bg-[#E1F3E9]/80">
-                <Users className="absolute right-4 bottom-4 h-32 w-32 text-accent/10 transform translate-x-4 translate-y-4" />
-              </div>
-            );
+        {/* Full semantic list for screen readers and SEO */}
+        <ol className="sr-only">
+          {ACHIEVEMENT_SHEETS.map((item) => (
+            <li key={item.title}>
+              <h3>
+                {item.title} — {item.code}
+              </h3>
+              <p>{item.detail}</p>
+            </li>
+          ))}
+        </ol>
 
-            return (
-              <BentoCard
-                key={card.id}
-                name={card.title}
-                className={card.gridClass}
-                description={card.description || ""}
-                Icon={card.Icon}
-                background={background}
-              />
-            );
-          })}
-        </BentoGrid>
+        {shouldLoadFolder ? (
+          <FrostedFolderLookbook
+            title="ACHIEVEMENTS"
+            subtitle="Personal Archive"
+            line="Competitions & Experiences"
+            footer="07 Entries"
+            wordmark="SW"
+            sheets={ACHIEVEMENT_SHEETS}
+            openLabel="Explore achievements"
+            closeLabel="Close archive"
+            tint="#2BD78E"
+            paper="#FBF9F5"
+            background="#F4F2ED"
+          />
+        ) : (
+          <div style={{ minHeight: "640px" }} aria-hidden="true" />
+        )}
       </div>
     </section>
   );

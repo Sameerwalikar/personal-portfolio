@@ -898,32 +898,27 @@ const AuthorIntro = () => {
         ))}
       </m.p>
 
-      <p className="ea-intro-headline text-ea-ink font-medium">
-        {INTRO.headline.map((line, index) => (
-          <m.span
-            key={line}
-            className="block"
-            initial={WRITTEN.hidden}
-            animate={started ? WRITTEN.shown : undefined}
-            transition={reveal(reduceMotion, start + 0.1 + index * 0.09, 1)}
-          >
-            {line}
-          </m.span>
-        ))}
-      </p>
-
-      <m.hr
-        className="ea-intro-rule bg-ea-accent origin-left border-0"
-        initial={{ transform: "scaleX(0)" }}
-        animate={started ? { transform: "scaleX(1)" } : undefined}
-        transition={reveal(reduceMotion, start + 0.45, 0.9)}
-      />
+      {INTRO.headline.length > 0 && (
+        <p className="ea-intro-headline text-ea-ink font-medium">
+          {INTRO.headline.map((line, index) => (
+            <m.span
+              key={line}
+              className="block"
+              initial={WRITTEN.hidden}
+              animate={started ? WRITTEN.shown : undefined}
+              transition={reveal(reduceMotion, start + 0.1 + index * 0.09, 1)}
+            >
+              {line}
+            </m.span>
+          ))}
+        </p>
+      )}
 
       <m.p
         className="ea-intro-description text-ea-muted font-light"
         initial={{ opacity: 0, transform: "translateY(10px)" }}
         animate={started ? { opacity: 1, transform: "translateY(0px)" } : undefined}
-        transition={reveal(reduceMotion, start + 0.55, 0.9)}
+        transition={reveal(reduceMotion, start + 0.25, 0.9)}
       >
         {INTRO.description}
       </m.p>
@@ -1426,7 +1421,7 @@ const FeaturedBook = () => {
         {open ? `${book.title}. ${book.chapter}: ${book.chapterTitle}. ${book.text}` : ""}
       </p>
 
-      <figcaption className="ea-book-caption flex items-center gap-3">
+      <figcaption className="ea-book-caption flex flex-wrap items-center gap-x-2 gap-y-1">
         <m.span
           className="ea-book-label text-ea-ink mr-auto text-[15px] font-medium whitespace-nowrap"
           initial={{ opacity: 0, transform: "translateX(-12px)" }}
@@ -2175,23 +2170,10 @@ const BLOCK_CSS = `
   margin-bottom: 14px;
 }
 
-.ea-intro-headline {
-  font-size: 24px;
-  line-height: 1.14;
-  letter-spacing: -0.01em;
-  margin-bottom: 22px;
-}
-
-.ea-intro-rule {
-  width: 52px;
-  height: 2px;
-  margin-bottom: 22px;
-}
-
 .ea-intro-description {
-  max-width: 290px;
-  font-size: 15px;
-  line-height: 1.55;
+  max-width: 310px;
+  font-size: 15.5px;
+  line-height: 1.6;
 }
 
 .ea-book {
@@ -2519,8 +2501,8 @@ const BLOCK_CSS = `
     --ea-portrait-left: max(100cqw - 965 * var(--ea-u), 265px);
     --ea-top: max(10 * var(--ea-u) + var(--ea-slack) * 0.15, 100cqh - var(--ea-portrait-max) - var(--ea-head));
     --ea-portrait-h: min(100cqh - var(--ea-top) - var(--ea-head), var(--ea-portrait-max));
-    --ea-last-top: calc(var(--ea-top) + 206 * var(--ea-u));
-    --ea-last-base: calc(var(--ea-top) + 372 * var(--ea-u));
+    --ea-last-top: calc(var(--ea-top) + 236 * var(--ea-u));
+    --ea-last-base: calc(var(--ea-top) + 402 * var(--ea-u));
     position: absolute;
     inset: 0;
     display: block;
@@ -2668,26 +2650,15 @@ const BLOCK_CSS = `
 
   .ea-intro-roles {
     gap: 0.4em 0.55em;
-    font-size: max(10px, 11 * var(--ea-u));
+    font-size: max(10.5px, 11 * var(--ea-u));
     letter-spacing: 0.15em;
-    margin-bottom: calc(18 * var(--ea-u));
-  }
-
-  .ea-intro-headline {
-    font-size: max(19px, 26 * var(--ea-u));
-    line-height: 1.12;
-    margin-bottom: calc(24 * var(--ea-u));
-  }
-
-  .ea-intro-rule {
-    width: calc(52 * var(--ea-u));
-    margin-bottom: calc(24 * var(--ea-u));
+    margin-bottom: calc(16 * var(--ea-u));
   }
 
   .ea-intro-description {
-    max-width: calc(250 * var(--ea-u));
-    font-size: max(13.5px, 15 * var(--ea-u));
-    line-height: 1.58;
+    max-width: calc(256 * var(--ea-u));
+    font-size: max(14px, 15.5 * var(--ea-u));
+    line-height: 1.6;
     text-wrap: pretty;
   }
 
@@ -2696,33 +2667,33 @@ const BLOCK_CSS = `
     z-index: 1;
     top: var(--ea-top);
     right: 0;
-    width: calc(304 * var(--ea-u));
+    width: calc(336 * var(--ea-u));
   }
 
   .ea-book-frame {
     border-radius: calc(12 * var(--ea-u));
-    height: calc(184 * var(--ea-u));
+    height: calc(176 * var(--ea-u));
     aspect-ratio: auto;
   }
 
   .ea-book-caption {
-    gap: calc(8 * var(--ea-u));
-    margin-top: calc(8 * var(--ea-u));
+    gap: calc(6 * var(--ea-u));
+    margin-top: calc(6 * var(--ea-u));
   }
 
   .ea-book-label {
-    font-size: max(11.5px, 13 * var(--ea-u));
+    font-size: max(11px, 12.5 * var(--ea-u));
   }
 
   .ea-book-topics {
-    font-size: max(10.5px, 11.5 * var(--ea-u));
+    font-size: max(10px, 11 * var(--ea-u));
   }
 
   .ea-socials {
     position: absolute;
     z-index: 3;
     font-size: max(13px, 13.5 * var(--ea-u));
-    bottom: max(22px, 32 * var(--ea-u));
+    top: max(var(--ea-last-top) + 44 * var(--ea-u) + max(185 * var(--ea-u), 170px), 100% - 76 * var(--ea-u) - 36px);
     left: 0;
   }
 }

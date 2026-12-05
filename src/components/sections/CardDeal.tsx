@@ -34,7 +34,7 @@ type Props = {
   className?: string;
 };
 
-const SEG_DESKTOP = 12;
+const SEG_DESKTOP = 8;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
@@ -305,7 +305,7 @@ export function CardDeal({
         if (flat !== cache.flat) {
           const curlLayer = el.children[0] as HTMLElement;
           const flatLayer = el.children[1] as HTMLElement;
-          curlLayer.style.visibility = flat ? "hidden" : "visible";
+          curlLayer.style.display = flat ? "none" : "block";
           flatLayer.style.visibility = flat ? "visible" : "hidden";
           // Enable hover interaction strictly on settled flat cards
           flatLayer.style.pointerEvents = flat ? "auto" : "none";
