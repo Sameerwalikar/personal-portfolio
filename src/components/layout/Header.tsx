@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { portfolioData } from "@/data/portfolio";
@@ -16,11 +17,17 @@ const navLinks = [
 ];
 
 export function Header() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      setPastHero(window.scrollY > window.innerHeight * 0.72);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -37,11 +44,17 @@ export function Header() {
     };
   }, [mobileOpen]);
 
+  // On the homepage, the editorial HeroNavbar serves as the top navbar while in the hero;
+  // this global Header smoothly appears once scrolled past the hero into the dark sections.
+  if (isHome && !pastHero) {
+    return null;
+  }
+
   return (
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-300",
-        scrolled ? "glass border-b py-3 shadow-lg" : "bg-transparent py-5",
+        scrolled || isHome ? "glass border-b py-3 shadow-lg" : "bg-transparent py-5",
       )}
     >
       <div className="section-container flex items-center justify-between">

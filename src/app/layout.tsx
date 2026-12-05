@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { portfolioData } from "@/data/portfolio";
+import { ScrollProvider } from "@/components/layout/scroll-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -42,8 +43,6 @@ export const metadata: Metadata = {
   },
 };
 
-import { ScrollProvider } from "@/components/layout/scroll-provider";
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -51,6 +50,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;900&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

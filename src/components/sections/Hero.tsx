@@ -1,215 +1,163 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowDown, MapPin, Sparkles } from "lucide-react";
-import { portfolioData } from "@/data/portfolio";
-import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { HeroProfileImage } from "@/components/sections/HeroProfileImage";
-import { HeroNameAnimation } from "@/components/sections/HeroNameAnimation";
+import { useState } from "react";
+import { EliasHero, type EliasBook } from "@/components/sections/EliasHero";
+import Bb8Toggle from "@/components/ui/bb8-toggle";
 
+const PROJECT_BOOKS: EliasBook[] = [
+  {
+    label: "Featured Engineering Project",
+    title: "Autonomous CI/CD Agent",
+    coverLines: ["AUTONOMOUS", "CI/CD", "AGENT"],
+    topics: ["AI Agents", "DevOps", "Automation"],
+    art: "cicd",
+    colors: {
+      cover: "#D3E3D2",
+      type: "#172C23",
+      spine: "#8FB59A",
+    },
+    chapter: "Case Study 01",
+    chapterTitle: "When pipelines fix themselves",
+    text: "An autonomous AI agent that diagnoses GitHub Actions failures, identifies root causes using repository context and generates corrective pull requests.",
+  },
+  {
+    label: "Privacy Engineering",
+    title: "D-Crypt",
+    coverLines: ["D-CRYPT", "PRIVACY", "BY DESIGN"],
+    topics: ["Security", "Privacy", "AI"],
+    art: "dcrypt",
+    colors: {
+      cover: "#E2DAF0",
+      type: "#29213D",
+      spine: "#B4A6D8",
+    },
+    chapter: "Case Study 02",
+    chapterTitle: "Privacy before transmission",
+    text: "A privacy-preserving platform that detects sensitive information, redacts confidential data and enables controlled file sharing through one-time access codes.",
+  },
+  {
+    label: "Intelligent Infrastructure",
+    title: "Orqen AI",
+    coverLines: ["ORQEN", "AI-NATIVE", "WORKSPACE"],
+    topics: ["Multi-Agent Systems", "AI", "Workflows"],
+    art: "orqen",
+    colors: {
+      cover: "#D3E6F1",
+      type: "#172C3D",
+      spine: "#A3C8DE",
+    },
+    chapter: "Case Study 03",
+    chapterTitle: "Beyond the chatbot",
+    text: "An AI-native enterprise workspace designed to deploy agents, orchestrate workflows and build intelligent data pipelines within a unified platform.",
+  },
+  {
+    label: "Blockchain Infrastructure",
+    title: "LaunchOS",
+    coverLines: ["LAUNCH", "OS"],
+    topics: ["Solana", "AI", "MCP"],
+    art: "launchos",
+    colors: {
+      cover: "#F8DCCB",
+      type: "#39241D",
+      spine: "#EAB295",
+    },
+    chapter: "Case Study 04",
+    chapterTitle: "From intelligence to execution",
+    text: "An AI-native launchpad concept exploring how conversational intelligence, MCP and Solana infrastructure can simplify blockchain workflows.",
+  },
+];
 
-/* ─── Highlighted role word ────────────────────────────────────── */
-function RoleWord({
-  children,
-  variant = "default",
-}: {
-  children: React.ReactNode;
-  variant?: "default" | "ai";
-}) {
-  if (variant === "ai") {
-    return (
-      <span className="relative inline-block">
-        <span className="shimmer-text font-bold">{children}</span>
-      </span>
-    );
-  }
-  return (
-    <span className="relative inline-block group/role">
-      <span className="text-gradient font-bold">{children}</span>
-      <span
-        className="absolute bottom-0 left-0 h-[2px] w-0 rounded-full bg-gradient-to-r from-accent-dim to-accent-bright transition-all duration-500 group-hover/role:w-full"
-        aria-hidden
-      />
-    </span>
-  );
-}
-
-/* ─── Hero section ─────────────────────────────────────────────── */
 export function Hero() {
-  const { person } = portfolioData;
+  // true = real transparent editorial portrait (/profile.webp), false = pixel art (/images/pixel.png)
+  const [isRealPhoto, setIsRealPhoto] = useState(true);
+
+  const portrait = isRealPhoto
+    ? {
+        src: "/profile.webp",
+        alt: "Sameer Walikar — Full Stack and AI Developer",
+        width: 428,
+        height: 708,
+      }
+    : {
+        src: "/images/pixel.png",
+        alt: "Sameer Walikar — pixel art portrait",
+        width: 948,
+        height: 1659,
+      };
+
+  const graphicModeControl = (
+    <div className="inline-flex items-center gap-2.5 rounded-full border border-[#171412]/15 bg-[#FBF9F5]/90 px-3.5 py-1.5 shadow-sm">
+      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#77736C] select-none whitespace-nowrap leading-none">
+        Graphic Mode
+      </span>
+      <div style={{ fontSize: "5px" }} className="flex items-center">
+        <Bb8Toggle checked={isRealPhoto} onChange={setIsRealPhoto} />
+      </div>
+    </div>
+  );
 
   return (
-    <section
-      id="hero"
-      className="relative flex min-h-screen flex-col justify-center pt-28 pb-20 overflow-hidden"
-      aria-label="Introduction"
-    >
-      {/* Background glow blobs */}
-      <div
-        className="pointer-events-none absolute right-0 top-1/4 h-[500px] w-[500px] rounded-full bg-accent/8 blur-[120px]"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute -left-20 bottom-1/3 h-[400px] w-[400px] rounded-full bg-accent/5 blur-[100px]"
-        aria-hidden
-      />
-
-      <div className="section-container relative z-10">
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          {/* ── Left column ──────────────────────────────────────── */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65 }}
-            className="flex flex-col"
-          >
-            {/* Availability badge */}
-            <motion.div
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1, duration: 0.5 }}
-              className="mb-8"
-            >
-              <Badge variant="accent" className="group cursor-default">
-                <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-accent" aria-hidden />
-                {person.availability}
-                <Sparkles className="ml-2 h-3 w-3 opacity-60" aria-hidden />
-              </Badge>
-            </motion.div>
-
-            {/* Greeting */}
-            <motion.p
-              className="mb-3 text-lg text-muted sm:text-xl"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-            >
-              Hello<span aria-hidden>👋</span>, I&apos;m
-            </motion.p>
-
-            {/* Animated name — multilingual on hover */}
-            <div className="group/name mb-8">
-              <HeroNameAnimation />
-            </div>
-
-            {/* Role */}
-            <motion.h2
-              className="mb-6 text-2xl font-semibold text-foreground/90 sm:text-3xl lg:text-4xl"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35, duration: 0.5 }}
-            >
-              <RoleWord>Full Stack</RoleWord>
-              <span className="text-muted"> &amp; </span>
-              <RoleWord variant="ai">AI</RoleWord>
-              <span className="text-foreground/80"> Developer</span>
-            </motion.h2>
-
-            {/* Location */}
-            <motion.p
-              className="mb-6 flex items-center gap-2 text-sm text-muted sm:text-base"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
-            >
-              <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden />
-              {person.location}
-            </motion.p>
-
-            {/* Introduction with India flag effect */}
-            <motion.p
-              className="mb-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.45, duration: 0.5 }}
-            >
-              Hello, I am a 20-year-old Computer Engineering student from{" "}
-              <span className="india-underline text-foreground font-medium">
-                India
-              </span>
-              .
-            </motion.p>
-
-            {/* About paragraph — keyword underlines on hover */}
-            <motion.p
-              className="mb-10 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.5 }}
-            >
-              I build{" "}
-              <span className="highlight-word text-foreground/90">scalable web applications</span>
-              {", "}
-              <span className="highlight-word text-foreground/90">AI systems</span>
-              {", and "}
-              <span className="highlight-word text-foreground/90">blockchain</span>
-              {" solutions — integrating "}
-              <span className="highlight-word text-foreground/90">LLMs</span>
-              {" and "}
-              <span className="highlight-word text-foreground/90">production-grade architecture</span>
-              {" to ship software that actually works at scale."}
-            </motion.p>
-
-            {/* CTA Buttons */}
-            <motion.div
-              className="mb-10 flex flex-wrap gap-4"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.55, duration: 0.5 }}
-            >
-              <Button
-                href="#work"
-                variant="primary"
-                size="lg"
-                className="btn-ripple"
-              >
-                View Selected Work
-              </Button>
-              <Button
-                href="/contact"
-                variant="outline"
-                size="lg"
-                className="btn-ripple"
-              >
-                Contact Me
-              </Button>
-            </motion.div>
-
-            {/* Collaboration note */}
-            <motion.p
-              className="mt-8 text-sm text-muted/70"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.75 }}
-            >
-              Open to remote collaboration, internships &amp; hackathons.
-            </motion.p>
-          </motion.div>
-
-          {/* ── Right column ─────────────────────────────────────── */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.65, delay: 0.1 }}
-          >
-            <HeroProfileImage />
-          </motion.div>
-        </div>
-      </div>
-
-      {/* Scroll indicator */}
-      <motion.a
-        href="#work"
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted transition-colors hover:text-accent"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1, y: [0, 8, 0] }}
-        transition={{ delay: 1, y: { repeat: Infinity, duration: 2.2, ease: "easeInOut" } }}
-        aria-label="Scroll to projects"
-      >
-        <span className="text-xs font-medium tracking-widest uppercase opacity-60">Scroll</span>
-        <ArrowDown className="h-5 w-5" />
-      </motion.a>
-    </section>
+    <EliasHero
+      brand={{ name: "SW", href: "#" }}
+      navStatus={{ label: "Available for Work", detail: "Bengaluru, India" }}
+      navLinks={{
+        left: [
+          { label: "Work", href: "#work" },
+          { label: "Background", href: "#education" },
+        ],
+        right: [
+          { label: "Skills", href: "#skills" },
+          { label: "Awards", href: "#achievements" },
+          { label: "Contact", href: "#contact" },
+        ],
+      }}
+      navCta={{ label: "Contact Me", href: "/contact" }}
+      name={{ first: "SAMEER", last: "WALIKAR" }}
+      intro={{
+        roles: ["FULL STACK", "AI", "ENGINEER"],
+        headline: ["Building software", "that thinks, acts", "and solves."],
+        description:
+          "I'm a Computer Engineering student from India, building full-stack applications, autonomous AI agents and intelligent systems that solve real-world problems.",
+      }}
+      portrait={portrait}
+      books={PROJECT_BOOKS}
+      bookCard={{
+        href: "#work",
+        open: "Open",
+        close: "Close and show the next project",
+        folio: "1",
+      }}
+      letter={{
+        eyebrow: "A LETTER TO TOMORROW",
+        greeting: "Dear tomorrow,",
+        stamp: "SEAL & SEND",
+        postmark: "TOMORROW",
+        seal: "SW",
+        sealing: "SEALED FOR TOMORROW",
+        counter: "LETTER",
+        messages: [
+          "I will build systems that solve real problems, not just look good in a demo.",
+          "I will understand why something breaks, not just how to fix it.",
+          "I will build AI that does more than respond. It should reason, act, and solve.",
+          "I will keep building, even when the results take longer than expected.",
+        ],
+      }}
+      socialLinks={[
+        { label: "GitHub", href: "https://github.com/Sameerwalikar" },
+        { label: "LinkedIn", href: "https://www.linkedin.com/in/sameer-walikar" },
+        { label: "LeetCode", href: "https://leetcode.com/u/sameerwalikar999" },
+      ]}
+      motion={{
+        bookCycle: 5,
+        letter: {
+          perCharacter: 0.055,
+          pauseAfterPunctuation: 0.3,
+          beforeSeal: 3,
+          press: 0.8,
+          sealHold: 4.8,
+        },
+      }}
+      graphicModeControl={graphicModeControl}
+    />
   );
 }
