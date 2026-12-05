@@ -27,12 +27,13 @@ const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: "Explore",
     links: [
-      { label: "Home", href: "#hero" },
-      { label: "Projects", href: "#work" },
-      { label: "Background", href: "#education" },
-      { label: "Skills", href: "#skills" },
-      { label: "Memories", href: "#achievements" },
-      { label: "Contact", href: "#contact" },
+      { label: "Home", href: "#home" },
+      { label: "Experience", href: "#experience" },
+      { label: "Education", href: "#education" },
+      { label: "Projects", href: "#projects" },
+      { label: "Toolkit", href: "#toolkit" },
+      { label: "Memories", href: "#memories" },
+      { label: "Contact Me", href: "#contact" },
     ],
   },
 ];
@@ -43,7 +44,7 @@ export function Footer() {
   return (
     <FuzzyGazeFooter
       wordmark="See you around!"
-      wordmarkHref="#hero"
+      wordmarkHref="#home"
       columns={FOOTER_COLUMNS}
       email={person.email}
       copyright={`© 2026 ${person.fullName}`}

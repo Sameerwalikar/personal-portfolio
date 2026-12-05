@@ -75,20 +75,20 @@ const ACHIEVEMENT_BOOKS: EliasBook[] = [
 export function Hero() {
   return (
     <EliasHero
-      brand={{ name: "SW", href: "#" }}
+      brand={{ name: "SW", href: "#home" }}
       navStatus={{ label: "", detail: "Bengaluru, India" }}
       navLinks={{
         left: [
-          { label: "Work", href: "#work" },
-          { label: "Background", href: "#education" },
+          { label: "Experience", href: "#experience" },
+          { label: "Education", href: "#education" },
+          { label: "Projects", href: "#projects" },
         ],
         right: [
-          { label: "Skills", href: "#skills" },
-          { label: "Awards", href: "#achievements" },
-          { label: "Contact", href: "#contact" },
+          { label: "Toolkit", href: "#toolkit" },
+          { label: "Memories", href: "#memories" },
         ],
       }}
-      navCta={{ label: "Contact Me", href: "/contact" }}
+      navCta={{ label: "Contact Me", href: "#contact" }}
       name={{ first: "SAMEER", last: "WALIKAR" }}
       intro={{
         roles: ["FULL STACK", "AI", "ENGINEER"],
@@ -104,7 +104,7 @@ export function Hero() {
       }}
       books={ACHIEVEMENT_BOOKS}
       bookCard={{
-        href: "#achievements",
+        href: "#memories",
         open: "Open",
         close: "Close and show the next publication",
         folio: "1",

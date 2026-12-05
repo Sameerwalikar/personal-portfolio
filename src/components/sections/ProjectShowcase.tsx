@@ -249,8 +249,8 @@ export function ProjectShowcase({
   return (
     <section
       ref={sectionRef}
-      id="work"
-      className="bg-background pt-20 pb-8 sm:pt-28 sm:pb-10"
+      id="projects"
+      className="scroll-mt-24 bg-background pt-20 pb-8 sm:pt-28 sm:pb-10"
       aria-labelledby="work-heading"
     >
       <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-8">

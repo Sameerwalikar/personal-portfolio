@@ -165,7 +165,7 @@ const CSS =
 
 export default function FuzzyGazeFooter({
   wordmark = "See you around!",
-  wordmarkHref = "#hero",
+  wordmarkHref = "#home",
   columns = [],
   email = "sameerwalikar999@gmail.com",
   copyright = "© 2026 Sameer Walikar",
@@ -371,7 +371,8 @@ export default function FuzzyGazeFooter({
     if (!target) return;
     const lenis = (window as unknown as { __lenis?: { scrollTo: (el: HTMLElement, opts?: { offset?: number }) => void } }).__lenis;
     if (lenis) {
-      lenis.scrollTo(target, { offset: targetId === "hero" ? 0 : -72 });
+      const zeroOffset = targetId === "home" || targetId === "experience" || targetId === "education";
+      lenis.scrollTo(target, { offset: zeroOffset ? 0 : -72 });
     } else {
       target.scrollIntoView({ behavior: "smooth" });
     }

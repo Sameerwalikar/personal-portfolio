@@ -12,7 +12,7 @@ export function Skills() {
 
   return (
     <section
-      id="skills"
+      id="toolkit"
       className="scroll-mt-24 pt-12 pb-24 sm:pt-16 sm:pb-32 relative overflow-hidden"
       aria-labelledby="skills-heading"
     >

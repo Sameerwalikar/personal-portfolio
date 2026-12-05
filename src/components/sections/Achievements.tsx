@@ -109,7 +109,7 @@ export function Achievements() {
   return (
     <section
       ref={sectionRef}
-      id="achievements"
+      id="memories"
       className="scroll-mt-24 bg-background py-14 sm:py-20"
       aria-labelledby="achievements-heading"
     >

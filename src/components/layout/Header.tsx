@@ -9,12 +9,15 @@ import { portfolioData } from "@/data/portfolio";
 import { NavbarContactBtn } from "@/components/ui/NavbarContactBtn";
 
 const navLinks = [
-  { href: "#work", label: "Work" },
-  { href: "#education", label: "Background" },
-  { href: "#skills", label: "Skills" },
-  { href: "#achievements", label: "Awards" },
-  { href: "#contact", label: "Contact" },
+  { href: "#experience", label: "Experience" },
+  { href: "#education", label: "Education" },
+  { href: "#projects", label: "Projects" },
+  { href: "#toolkit", label: "Toolkit" },
+  { href: "#memories", label: "Memories" },
 ];
+
+const SPY_IDS = ["home", "experience", "education", "projects", "toolkit", "memories", "contact"];
+const ZERO_OFFSET_IDS = new Set(["home", "experience", "education"]);
 
 export function Header() {
   const pathname = usePathname();
@@ -22,6 +25,7 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [pastHero, setPastHero] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string>("home");
 
   useEffect(() => {
     const onScroll = () => {
@@ -32,6 +36,33 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Lightweight IntersectionObserver scroll-spy
+  useEffect(() => {
+    if (!isHome) return;
+
+    const elements = SPY_IDS.map((id) => document.getElementById(id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    if (!elements.length) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id);
+          }
+        }
+      },
+      {
+        rootMargin: "-30% 0px -55% 0px",
+        threshold: 0,
+      },
+    );
+
+    for (const el of elements) io.observe(el);
+    return () => io.disconnect();
+  }, [isHome]);
 
   useEffect(() => {
     if (!mobileOpen) {
@@ -52,16 +83,19 @@ export function Header() {
   const handleNavClick = (href: string) => {
     setMobileOpen(false);
     if (!href.startsWith("#") || !isHome) return;
-    const target = document.getElementById(href.slice(1));
+    const id = href.slice(1);
+    const target = document.getElementById(id);
     if (!target) return;
-    const lenis = (window as unknown as { __lenis?: { scrollTo: (el: HTMLElement, opts?: { offset?: number }) => void } }).__lenis;
+    const lenis = (
+      window as unknown as {
+        __lenis?: { scrollTo: (el: HTMLElement, opts?: { offset?: number }) => void };
+      }
+    ).__lenis;
     if (lenis) {
-      lenis.scrollTo(target, { offset: href === "#hero" ? 0 : -72 });
+      lenis.scrollTo(target, { offset: ZERO_OFFSET_IDS.has(id) ? 0 : -72 });
     }
   };
 
-  // On the homepage, the editorial HeroNavbar serves as the top navbar while in the hero;
-  // this global Header smoothly appears once scrolled past the hero into the dark sections.
   if (isHome && !pastHero) {
     return null;
   }
@@ -83,28 +117,39 @@ export function Header() {
       >
         <div className="section-container flex items-center justify-between">
           <Link
-            href={isHome ? "#hero" : "/#hero"}
+            href={isHome ? "#home" : "/#home"}
             className="text-lg font-bold tracking-tight text-foreground transition-colors hover:text-accent"
-            onClick={() => handleNavClick("#hero")}
+            onClick={() => handleNavClick("#home")}
           >
             <span className="text-accent">{portfolioData.person.firstName.charAt(0)}</span>
             {portfolioData.person.lastName.charAt(0)}
           </Link>
 
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={isHome ? link.href : `/${link.href}`}
-                onClick={() => handleNavClick(link.href)}
-                className="text-sm text-muted transition-colors hover:text-accent"
-              >
-                {link.label}
-              </Link>
-            ))}
+          <nav className="hidden items-center gap-7 lg:gap-8 md:flex" aria-label="Main navigation">
+            {navLinks.map((link) => {
+              const isActive = isHome && activeId === link.href.slice(1);
+              return (
+                <Link
+                  key={link.href}
+                  href={isHome ? link.href : `/${link.href}`}
+                  onClick={() => handleNavClick(link.href)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "text-sm transition-colors duration-250 hover:text-accent",
+                    isActive ? "font-semibold text-accent" : "text-muted",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          <NavbarContactBtn className="hidden md:inline-flex" />
+          <NavbarContactBtn
+            href={isHome ? "#contact" : "/#contact"}
+            onClick={() => handleNavClick("#contact")}
+            className="hidden md:inline-flex"
+          />
 
           <button
             type="button"
@@ -120,18 +165,28 @@ export function Header() {
         {mobileOpen && (
           <div className="glass border-t md:hidden">
             <nav className="section-container flex flex-col gap-1 py-4" aria-label="Mobile navigation">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={isHome ? link.href : `/${link.href}`}
-                  className="rounded-lg px-3 py-3 text-base text-muted transition-colors hover:bg-surface-elevated hover:text-accent"
-                  onClick={() => handleNavClick(link.href)}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {navLinks.map((link) => {
+                const isActive = isHome && activeId === link.href.slice(1);
+                return (
+                  <Link
+                    key={link.href}
+                    href={isHome ? link.href : `/${link.href}`}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "rounded-lg px-3 py-3 text-base transition-colors duration-200 hover:bg-surface-elevated hover:text-accent",
+                      isActive ? "font-semibold text-accent" : "text-muted",
+                    )}
+                    onClick={() => handleNavClick(link.href)}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
               <div className="mt-3 flex justify-center w-full">
-                <NavbarContactBtn onClick={() => setMobileOpen(false)} />
+                <NavbarContactBtn
+                  href={isHome ? "#contact" : "/#contact"}
+                  onClick={() => handleNavClick("#contact")}
+                />
               </div>
             </nav>
           </div>
