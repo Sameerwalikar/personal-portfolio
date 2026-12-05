@@ -8,7 +8,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "glass rounded-2xl p-6 transition-all duration-300",
+      "group glass rounded-2xl p-6 transition-all duration-300",
       hover && "hover:border-accent/30 hover:glow-ring",
       className,
     )}
@@ -36,7 +36,7 @@ const CardTitle = React.forwardRef<
   <h3
     ref={ref}
     className={cn(
-      "text-2xl font-semibold leading-none tracking-tight",
+      "text-2xl font-semibold leading-none tracking-tight text-foreground transition-colors duration-[275ms] ease-out group-hover:text-accent",
       className,
     )}
     {...props}

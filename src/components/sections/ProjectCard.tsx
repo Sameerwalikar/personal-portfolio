@@ -18,7 +18,7 @@ export function ProjectCard({ project, isActive }: ProjectCardProps) {
       {isActive && (
         <motion.div
           key={project.id}
-          className="flex h-full flex-col"
+          className="group/project flex h-full flex-col"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
@@ -55,7 +55,7 @@ export function ProjectCard({ project, isActive }: ProjectCardProps) {
               <span className="mb-2 inline-block text-xs font-semibold uppercase tracking-widest text-accent/70">
                 {project.category}
               </span>
-              <h3 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              <h3 className="text-2xl font-bold tracking-tight text-foreground transition-colors duration-[275ms] ease-out group-hover/project:text-accent sm:text-3xl">
                 {project.title}
               </h3>
             </div>
@@ -101,7 +101,7 @@ export function ProjectCard({ project, isActive }: ProjectCardProps) {
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-surface-elevated px-4 py-2 text-sm font-medium text-muted transition-all duration-200 hover:border-accent/50 hover:text-accent hover:shadow-[0_0_16px_rgba(34,197,94,0.15)]"
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-elevated px-4 py-2 text-sm font-medium text-muted transition-colors duration-200 hover:border-accent/50 hover:text-accent"
                   aria-label={`View ${project.title} on GitHub`}
                 >
                   <Github className="h-4 w-4" aria-hidden />

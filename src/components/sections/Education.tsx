@@ -78,7 +78,7 @@ function EducationCard({
         aria-hidden
       />
 
-      <div className="glass glow-ring rounded-2xl p-6 transition-all duration-300 hover:border-accent/40 hover:shadow-[0_0_30px_rgba(34,197,94,0.15)]">
+      <div className="group glass glow-ring rounded-2xl p-6 transition-colors duration-300 hover:border-accent/40">
         {/* Logo + institution */}
         <div className={cn("mb-4 flex items-center gap-3", isLeft && "md:flex-row-reverse")}>
           <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl border border-border/60 bg-surface-elevated">
@@ -97,7 +97,7 @@ function EducationCard({
             )}
           </div>
           <div>
-            <h3 className="font-semibold text-foreground">{item.institution}</h3>
+            <h3 className="font-semibold text-foreground transition-colors duration-[275ms] ease-out group-hover:text-accent">{item.institution}</h3>
             <p className="text-sm font-medium text-accent">{item.degree}</p>
           </div>
         </div>
@@ -164,7 +164,7 @@ function ExperienceCard({
         aria-hidden
       />
 
-      <div className="glass glow-ring rounded-2xl p-6 transition-all duration-300 hover:border-accent/40">
+      <div className="group glass glow-ring rounded-2xl p-6 transition-colors duration-300 hover:border-accent/40">
         {/* Header */}
         <div className={cn("mb-4 flex items-start gap-3", isLeft && "md:flex-row-reverse")}>
           <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl border border-border bg-surface-elevated">
@@ -192,7 +192,7 @@ function ExperienceCard({
                 </span>
               )}
             </div>
-            <h3 className="font-semibold text-foreground leading-tight">{item.role}</h3>
+            <h3 className="font-semibold text-foreground leading-tight transition-colors duration-[275ms] ease-out group-hover:text-accent">{item.role}</h3>
             <p className="text-sm font-medium text-accent">{item.company}</p>
           </div>
         </div>

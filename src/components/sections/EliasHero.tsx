@@ -1725,8 +1725,17 @@ const BLOCK_CSS = `
   --color-ea-paper: #EFE9DF;
 
   --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-ea-sans: var(--font-portfolio), ui-sans-serif, system-ui, sans-serif;
-  --font-ea-mono: var(--font-portfolio), ui-monospace, monospace;
+  --font-ea-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-ea-crayon: var(--font-crayon), ui-sans-serif, system-ui, sans-serif;
+  --font-ea-mono: var(--font-crayon), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Restrict Crayon font strictly to hero content inside .ea-stage (excluding SAMEER WALIKAR display name and navbar) */
+.ea-stage .ea-intro,
+.ea-stage .ea-book,
+.ea-stage .ea-pad,
+.ea-stage .ea-socials {
+  font-family: var(--font-ea-crayon);
 }
 
 @layer utilities {

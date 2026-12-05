@@ -64,7 +64,7 @@ export function Experience() {
           label: `${item.role} at ${item.company} (${item.period}). ${summaryText}`,
           content: (
             <article
-              className="flex h-full w-full flex-col justify-between p-6 sm:p-7"
+              className="group flex h-full w-full flex-col justify-between p-6 sm:p-7"
               style={{
                 background: "var(--step-bg, #FFFEFA)",
                 color: "var(--step-ink, #171A17)",
@@ -124,8 +124,7 @@ export function Experience() {
 
                 {/* Role Title */}
                 <h3
-                  className="mt-1.5 text-[21px] sm:text-[25px] font-bold leading-[1.18]"
-                  style={{ color: "var(--step-ink, #171A17)" }}
+                  className="mt-1.5 text-[21px] sm:text-[25px] font-bold leading-[1.18] transition-colors duration-[275ms] ease-out text-[color:var(--step-ink,#171A17)] group-hover:text-[color:var(--step-accent,#157A4F)]"
                 >
                   {item.role}
                 </h3>

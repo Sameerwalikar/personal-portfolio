@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Manrope } from "next/font/google";
 import localFont from "next/font/local";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -6,11 +7,17 @@ import { portfolioData } from "@/data/portfolio";
 import { ScrollProvider } from "@/components/layout/scroll-provider";
 import "./globals.css";
 
-const portfolioFont = localFont({
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const crayonFont = localFont({
   src: "../../font/Pencilpetefont-844B.otf",
   weight: "400",
   style: "normal",
-  variable: "--font-portfolio",
+  variable: "--font-crayon",
   display: "swap",
 });
 
@@ -57,7 +64,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className={`${portfolioFont.variable} antialiased`}>
+      <body className={`${manrope.variable} ${crayonFont.variable} antialiased`}>
         <ScrollProvider>
           <Header />
           <main>{children}</main>
