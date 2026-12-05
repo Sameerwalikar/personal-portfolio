@@ -110,15 +110,45 @@ export function Achievements() {
     <section
       ref={sectionRef}
       id="achievements"
-      className="bg-background py-20 sm:py-28"
+      className="scroll-mt-24 bg-background py-14 sm:py-20"
       aria-labelledby="achievements-heading"
     >
       <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-8">
         <h2
           id="achievements-heading"
-          className="mb-8 text-2xl font-medium tracking-tight text-foreground sm:mb-10 sm:text-[28px]"
+          className="mb-4 text-2xl font-medium tracking-tight text-foreground sm:mb-6 sm:text-[28px]"
         >
-          Achievements
+          Some moments{" "}
+          <span className="relative inline-block px-1.5">
+            {/* Hand-drawn green crayon highlighter behind text */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 220 44"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute -inset-x-1.5 bottom-[2%] -z-0 h-[76%] w-[calc(100%+12px)] overflow-visible"
+            >
+              {/* Primary uneven crayon sweep */}
+              <path
+                d="M4 26 C 34 21, 78 25, 118 22 C 158 19, 192 22, 216 20"
+                fill="none"
+                stroke="#2BD78E"
+                strokeOpacity="0.34"
+                strokeWidth="22"
+                strokeLinecap="round"
+              />
+              {/* Secondary overlapping pencil/crayon pass for organic irregular edges & texture */}
+              <path
+                d="M8 29 C 46 25, 96 29, 140 25 C 174 22, 198 26, 213 24"
+                fill="none"
+                stroke="#2BD78E"
+                strokeOpacity="0.22"
+                strokeWidth="12"
+                strokeLinecap="round"
+                strokeDasharray="16 2 8 1.5"
+              />
+            </svg>
+            <span className="relative z-10 text-foreground">stay forever.</span>
+          </span>
         </h2>
 
         {/* Full semantic list for screen readers and SEO */}
@@ -135,20 +165,19 @@ export function Achievements() {
 
         {shouldLoadFolder ? (
           <FrostedFolderLookbook
-            title="ACHIEVEMENTS"
-            subtitle="Personal Archive"
-            line="Competitions & Experiences"
+            title="Handle with care."
+            subtitle="Little pieces of my journey."
             footer="07 Entries"
             wordmark="SW"
             sheets={ACHIEVEMENT_SHEETS}
-            openLabel="Explore achievements"
-            closeLabel="Close archive"
+            openLabel="Open the memories"
+            closeLabel="Close the memories"
             tint="#2BD78E"
             paper="#FBF9F5"
             background="#F4F2ED"
           />
         ) : (
-          <div style={{ minHeight: "640px" }} aria-hidden="true" />
+          <div style={{ minHeight: "500px" }} aria-hidden="true" />
         )}
       </div>
     </section>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { FolderItem, FOLDERS_DATA } from "@/data/folders";
 import { FolderCard } from "@/components/skills/FolderCard";
 
@@ -20,6 +20,7 @@ const ARC_CONFIG = [
 
 export function FolderDeck({ onSelectFolder }: FolderDeckProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const reducedMotion = useReducedMotion();
 
   return (
     <div className="w-full flex flex-col items-center">
@@ -37,14 +38,18 @@ export function FolderDeck({ onSelectFolder }: FolderDeckProps) {
                 zIndex: isHovered ? 25 : config.zIndex,
                 transformOrigin: "50% 140%",
               }}
-              animate={{
-                y: isHovered ? config.y - 16 : config.y,
-                rotate: isHovered ? config.rotate * 0.4 : config.rotate,
-                scale: isHovered ? 1.08 : 1,
-              }}
+              animate={
+                reducedMotion
+                  ? { y: config.y, rotate: config.rotate, scale: 1 }
+                  : {
+                      y: isHovered ? config.y - 14 : config.y,
+                      rotate: isHovered ? config.rotate * 0.4 : config.rotate,
+                      scale: isHovered ? 1.06 : 1,
+                    }
+              }
               transition={{
-                duration: 0.38,
-                ease: [0.22, 0.61, 0.36, 1],
+                duration: 0.34,
+                ease: [0.22, 1, 0.36, 1],
               }}
               onMouseEnter={() => setHoveredIdx(idx)}
               onMouseLeave={() => setHoveredIdx(null)}

@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Image from "next/image";
 
 interface ExtraBadge {
@@ -21,40 +20,24 @@ const EXTRA_BADGES: ExtraBadge[] = [
 
 export function ExtraBadgeRow() {
   return (
-    <div className="mb-14 flex flex-col items-center justify-center">
-      <p className="mb-4 text-[11px] font-semibold uppercase tracking-widest text-muted/70">
-        Pinned Badges & Micro-Trophies
+    <div className="mb-12 flex flex-col items-center justify-center sm:mb-14">
+      <p
+        className="mb-4 -rotate-1 text-[17px] text-[#2C2A27] sm:text-[19px]"
+        style={{ fontFamily: "var(--font-crayon), ui-sans-serif, sans-serif" }}
+      >
+        Little things I&apos;ve earned.
       </p>
 
-      <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+      <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-5">
         {EXTRA_BADGES.map((badge, idx) => (
-          <motion.div
+          <div
             key={badge.name}
             className="group relative flex flex-col items-center"
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.5,
-              delay: idx * 0.08,
-              ease: [0.22, 0.61, 0.36, 1],
-            }}
           >
-            <motion.div
-              className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-border/60 bg-surface/80 p-2.5 shadow-md backdrop-blur-md transition-all duration-300 group-hover:border-accent/60 group-hover:shadow-[0_0_20px_rgba(34,197,94,0.3)] sm:h-16 sm:w-16"
-              animate={{
-                y: [0, idx % 2 === 0 ? -4 : -6, 0],
-              }}
-              transition={{
-                duration: 3 + (idx % 3) * 0.5,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: idx * 0.2,
-              }}
-              whileHover={{
-                scale: 1.15,
-                rotate: (idx % 2 === 0 ? 1 : -1) * 6,
-                transition: { duration: 0.2 },
-              }}
+            <div
+              className={`relative flex h-14 w-14 items-center justify-center rounded-xl border border-[#DDDCD5] bg-[#FBF9F5] p-2.5 shadow-[0_2px_8px_rgba(23,20,18,0.06)] transition-[transform,border-color,box-shadow] duration-200 ease-out group-hover:-translate-y-1.5 group-hover:border-[#189660]/50 group-hover:shadow-[0_6px_16px_rgba(23,20,18,0.1)] motion-reduce:transition-none motion-reduce:transform-none sm:h-16 sm:w-16 ${
+                idx % 2 === 0 ? "group-hover:rotate-3" : "group-hover:-rotate-3"
+              }`}
             >
               <div className="relative h-full w-full">
                 <Image
@@ -62,16 +45,19 @@ export function ExtraBadgeRow() {
                   alt={badge.name}
                   fill
                   sizes="64px"
-                  className="object-contain filter drop-shadow-sm transition-transform duration-300 group-hover:scale-110"
+                  className="object-contain"
                 />
               </div>
-            </motion.div>
+            </div>
 
-            {/* Micro Tooltip */}
-            <div className="pointer-events-none absolute -bottom-7 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md border border-border/80 bg-surface-elevated px-2 py-0.5 text-[10px] font-medium text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:opacity-100">
+            {/* Clean Tooltip */}
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute -bottom-8 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#DDDCD5] bg-[#FBF9F5] px-2.5 py-0.5 text-[11px] font-medium text-[#171412] opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100 motion-reduce:transition-none"
+            >
               {badge.name}
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
     </div>

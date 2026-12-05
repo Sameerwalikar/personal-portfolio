@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import { ProjectsBridgeDoodles } from "@/components/sections/ProjectsBridgeDoodles";
 import type { ShowcaseProject } from "@/data/projects";
 
 interface ProjectShowcaseProps {
@@ -249,7 +250,7 @@ export function ProjectShowcase({
     <section
       ref={sectionRef}
       id="work"
-      className="bg-background py-20 sm:py-28"
+      className="bg-background pt-20 pb-8 sm:pt-28 sm:pb-10"
       aria-labelledby="work-heading"
     >
       <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-8">
@@ -323,6 +324,8 @@ export function ProjectShowcase({
             </a>
           ))}
         </div>
+
+        <ProjectsBridgeDoodles />
       </div>
 
       {/* Shared cursor-following floating preview portal (fine-pointer desktop only) */}

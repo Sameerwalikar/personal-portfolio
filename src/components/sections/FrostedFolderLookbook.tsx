@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ScrapbookDoodles } from "@/components/sections/ScrapbookDoodles";
 
 export type FolderSheet = {
   image: string;
@@ -60,16 +61,16 @@ function layoutFor(W: number, H: number, n: number) {
   const compact = W < 768;
   const tablet = W >= 768 && W < 1024;
   const g = compact ? 16 : tablet ? 32 : 48;
-  const vp = compact ? 16 : 24;
+  const vp = compact ? 14 : 20;
   const cy = (H - vp - HINT_H) / 2;
-  const areaH = Math.max(240, cy * 2 - vp * 2);
+  const areaH = Math.max(260, cy * 2 - vp * 2);
 
   const fh = Math.max(
-    180,
+    210,
     Math.round(
       compact
-        ? Math.min(areaH * 0.76, (W - g * 2) / 1.08 / ASPECT, 340)
-        : Math.min(areaH * 0.66, H * 0.56, (W / 2 - g) / 1.2 / ASPECT, 400),
+        ? Math.min(areaH * 0.84, (W - g * 2) / 1.02 / ASPECT, 380)
+        : Math.min(areaH * 0.84, H * 0.70, (W / 2 - g) / 1.05 / ASPECT, 430),
     ),
   );
   const fw = Math.round(fh * ASPECT);
@@ -427,20 +428,21 @@ const STYLE = `
   position: absolute;
   left: 13.5%;
   right: 10%;
-  top: 28%;
+  top: 29%;
   display: grid;
-  row-gap: 0.85em;
-  text-transform: uppercase;
+  row-gap: 0.75em;
+  font-family: var(--font-crayon), ui-sans-serif, sans-serif;
   font-size: var(--ffl-s);
-  letter-spacing: 0.24em;
-  line-height: 1.2;
-  color: rgba(244, 242, 237, 0.82);
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  color: rgba(244, 242, 237, 0.86);
 }
 .ffl-title {
-  margin: 0 0 0.2em;
+  margin: 0 0 0.1em;
+  font-family: var(--font-crayon), ui-sans-serif, sans-serif;
   font-size: var(--ffl-t);
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: #FBF9F5;
 }
 .ffl-head p { margin: 0; }
@@ -544,14 +546,14 @@ const STYLE = `
 `;
 
 export function FrostedFolderLookbook({
-  title = "ACHIEVEMENTS",
-  subtitle = "Personal Archive",
-  line = "Competitions & Experiences",
+  title = "Handle with care.",
+  subtitle = "Little pieces of my journey.",
+  line,
   footer = "07 Entries",
   wordmark = "SW",
   sheets,
-  openLabel = "Explore achievements",
-  closeLabel = "Close archive",
+  openLabel = "Open the memories",
+  closeLabel = "Close the memories",
   tint = "#2BD78E",
   paper = "#FBF9F5",
   background = "#F4F2ED",
@@ -806,23 +808,29 @@ export function FrostedFolderLookbook({
   if (isStaticCompact) {
     return (
       <div className={className} style={{ background }}>
-        <div className="flex flex-col items-center gap-6 py-4">
+        <div className="relative flex flex-col items-center gap-6 py-8">
+          <ScrapbookDoodles open={open} />
           <button
             type="button"
             onClick={() => toggle()}
             aria-expanded={open}
-            className="w-full max-w-[300px] rounded-xl border border-[#2BD78E]/35 bg-[#17382B] p-6 text-left text-[#FBF9F5] shadow-md transition-colors hover:border-[#2BD78E]"
+            className="relative z-10 w-full max-w-[340px] rounded-xl border border-[#2BD78E]/35 bg-[#17382B] p-7 text-left text-[#FBF9F5] shadow-md transition-colors hover:border-[#2BD78E]"
           >
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#2BD78E]">
-              {subtitle}
-            </p>
-            <h3 className="mt-2 text-xl font-semibold tracking-[0.14em] uppercase">
+            <h3
+              className="text-[28px] font-normal tracking-wide leading-tight"
+              style={{ fontFamily: "var(--font-crayon), ui-sans-serif, sans-serif" }}
+            >
               {title}
             </h3>
-            <p className="mt-1 text-xs uppercase tracking-[0.16em] text-[#F4F2ED]/75">
-              {line}
-            </p>
-            <div className="mt-6 flex items-center justify-between border-t border-[#F4F2ED]/15 pt-3 text-[11px] font-semibold uppercase tracking-[0.18em]">
+            {subtitle && (
+              <p
+                className="mt-2 text-[15px] text-[#F4F2ED]/85"
+                style={{ fontFamily: "var(--font-crayon), ui-sans-serif, sans-serif" }}
+              >
+                {subtitle}
+              </p>
+            )}
+            <div className="mt-7 flex items-center justify-between border-t border-[#F4F2ED]/15 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em]">
               <span>{footer}</span>
               <span className="text-[#2BD78E]">{open ? closeLabel : openLabel}</span>
             </div>
@@ -880,8 +888,8 @@ export function FrostedFolderLookbook({
     "--ffl-bg": background,
     "--ffl-tint": tint,
     "--ffl-paper": paper,
-    "--ffl-t": `${(L ? Math.max(12, Math.min(18, fw * 0.036)) : 14).toFixed(2)}px`,
-    "--ffl-s": `${(L ? Math.max(8, Math.min(10.5, fw * 0.018)) : 9).toFixed(2)}px`,
+    "--ffl-t": `${(L ? Math.max(20, Math.min(34, fw * 0.105)) : 26).toFixed(2)}px`,
+    "--ffl-s": `${(L ? Math.max(12, Math.min(17, fw * 0.052)) : 14).toFixed(2)}px`,
     "--ffl-c": `${(L ? Math.max(10.5, Math.min(13.5, pw * 0.056)) : 12).toFixed(2)}px`,
     "--ffl-m": `${L ? Math.max(8, Math.round(pw * 0.052)) : 10}px`,
     "--ffl-lx": "50%",
@@ -897,12 +905,17 @@ export function FrostedFolderLookbook({
       <div
         ref={rootRef}
         className={`ffl-root${open ? " ffl-open" : ""}${className ? ` ${className}` : ""}`}
-        style={{ ...vars, height: "clamp(640px, 84svh, 820px)" }}
+        style={{
+          ...vars,
+          height: open ? "clamp(640px, 82svh, 780px)" : "clamp(500px, 64svh, 560px)",
+          transition: "height 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
       >
         <style dangerouslySetInnerHTML={{ __html: STYLE }} />
         <div className="ffl-glow" aria-hidden="true" />
+        <ScrapbookDoodles open={open} />
         <div className="ffl-rig" style={{ visibility: L ? "visible" : "hidden" }}>
           <div
             ref={shellRef}
