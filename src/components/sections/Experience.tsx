@@ -103,13 +103,6 @@ export function Experience() {
                         : "var(--step-mute, #59635B)",
                     }}
                   >
-                    {isCurrent && (
-                      <span
-                        className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle"
-                        style={{ background: "var(--step-accent, #2BD78E)" }}
-                        aria-hidden
-                      />
-                    )}
                     {statusLabel}
                   </span>
                 </div>
@@ -124,7 +117,7 @@ export function Experience() {
 
                 {/* Role Title */}
                 <h3
-                  className="mt-1.5 text-[21px] sm:text-[25px] font-bold leading-[1.18] transition-colors duration-[275ms] ease-out text-[color:var(--step-ink,#171A17)] group-hover:text-[color:var(--step-accent,#157A4F)]"
+                  className="mt-1.5 text-[21px] sm:text-[25px] font-bold leading-[1.18] transition-colors duration-[350ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] text-[color:var(--step-ink,#171A17)] group-hover:text-[color:var(--step-accent,#157A4F)]"
                 >
                   {item.role}
                 </h3>

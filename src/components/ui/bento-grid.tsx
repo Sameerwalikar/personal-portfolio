@@ -46,7 +46,7 @@ const BentoCard = ({
     <div className="absolute inset-0 z-0">{background}</div>
     <div className="pointer-events-none z-10 flex transform-gpu flex-col gap-1 p-6 transition-all duration-300 group-hover:-translate-y-4">
       <Icon className="h-12 w-12 origin-left transform-gpu text-accent transition-all duration-300 ease-in-out group-hover:scale-75" />
-      <h3 className="text-xl font-semibold text-foreground transition-colors duration-[275ms] ease-out group-hover:text-accent">
+      <h3 className="text-xl font-semibold text-foreground transition-colors duration-[350ms] [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:text-accent">
         {name}
       </h3>
       <p className="max-w-lg text-muted">{description}</p>

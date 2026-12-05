@@ -1,73 +1,36 @@
-
 "use client";
 
 import React from "react";
 import { portfolioData } from "@/data/portfolio";
-import dynamic from "next/dynamic";
-import { LazyMounted } from "@/components/ui/lazy-mounted";
-
-const SplineScene = dynamic(
-  () => import("@/components/ui/splite").then((mod) => mod.SplineScene),
-  { ssr: false }
-);
-import { Card } from "@/components/ui/Card";
-import { Spotlight } from "@/components/ui/spotlight";
 
 export function Footer() {
   const year = new Date().getFullYear();
   const { person } = portfolioData;
 
   return (
-    <footer className="w-full bg-background">
-      <Card 
-        hover={false}
-        className="w-full min-h-[500px] bg-surface relative overflow-hidden rounded-none border-t border-x-0 border-b-0 border-border p-0 flex flex-col md:flex-row"
-      >
-        <Spotlight
-          className="-top-40 left-0 md:left-60 md:-top-20"
-          fill="#2BD78E"
-        />
-        
-        {/* Main Content Area */}
-        <div className="flex flex-col-reverse md:flex-row w-full h-full min-h-[500px]">
-          
-          {/* Left content (Text and Info) */}
-          <div className="flex-1 p-8 md:p-12 relative z-10 flex flex-col justify-center text-center md:text-left">
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground">
+    <footer className="w-full border-t border-border bg-surface">
+      <div className="section-container py-12 md:py-16">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Thanks for Visiting
-            </h1>
-            <p className="mt-4 text-muted max-w-lg text-sm md:text-base mx-auto md:mx-0">
-              {"I appreciate you taking the time to explore my work. Let's build something great together."}
+            </h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
+              I appreciate you taking the time to explore my work. Let&apos;s build something great together.
             </p>
-
-            {/* Existing footer content adapted for the new layout */}
-            <div className="mt-8 pt-6 border-t border-border w-full flex flex-col gap-4 items-center md:items-start">
-              <div>
-                <p className="font-semibold text-foreground">{person.fullName}</p>
-                <p className="mt-1 text-sm text-muted">
-                  {person.title} · <span className="india-underline">{person.location}</span>
-                </p>
-              </div>
-
-              {/* Copyright */}
-              <p className="text-xs text-muted">
-                © {year} {person.fullName}. All rights reserved.
-              </p>
-            </div>
           </div>
 
-          {/* Right content (3D Robot Scene) */}
-          <div className="flex-1 relative w-full h-[300px] md:h-auto min-h-[300px] md:min-h-0">
-            
-              <SplineScene 
-                scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
-                className="w-full h-full"
-              />
-            
+          <div className="flex flex-col gap-1 md:text-right">
+            <p className="font-semibold text-foreground">{person.fullName}</p>
+            <p className="text-sm text-muted">
+              {person.title} · <span className="india-underline">{person.location}</span>
+            </p>
+            <p className="mt-2 text-xs text-muted">
+              © {year} {person.fullName}. All rights reserved.
+            </p>
           </div>
-
         </div>
-      </Card>
+      </div>
     </footer>
   );
 }

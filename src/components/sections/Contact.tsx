@@ -60,11 +60,7 @@ export function Contact() {
         >
           {/* Card Header Content */}
           <div className="text-center mb-8 max-w-2xl mx-auto">
-            <div className="mb-3 inline-flex items-center justify-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2BD78E] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2BD78E]"></span>
-              </span>
+            <div className="mb-3 inline-flex items-center justify-center">
               <p className="text-xs md:text-sm font-medium uppercase tracking-widest text-accent">
                 Available for Select Projects
               </p>
