@@ -8,7 +8,6 @@ export const portfolioData: PortfolioData = {
     title: "Full Stack & AI Developer",
     location: "Bengaluru, Karnataka, India",
     email: "sameerwalikar999@gmail.com",
-    phone: "+91-9008341099",
     availability: "Available for Remote Work",
     summary:
       "Computer Engineering undergraduate with strong foundations in Data Structures, Algorithms, and Full Stack Web Development. Experienced in building scalable web applications, blockchain-based systems, and AI-powered tools. Passionate about solving real-world problems through software development and continuously improving problem-solving skills through competitive programming and hands-on projects.",

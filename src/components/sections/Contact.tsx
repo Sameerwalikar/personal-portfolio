@@ -1,7 +1,18 @@
 "use client";
 
-import { useCallback } from "react";
-import { PaperPlane, type EmailMethod, type PaperPlaneData } from "@/components/ui/paper-plane";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { EmailMethod, PaperPlaneData } from "@/components/ui/paper-plane";
+
+const PaperPlane = dynamic(
+  () => import("@/components/ui/paper-plane").then((m) => m.PaperPlane),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full max-w-[430px] aspect-[430/548]" aria-hidden="true" />
+    ),
+  },
+);
 
 const RECIPIENT_EMAIL = "sameerwalikar999@gmail.com";
 const EMAIL_SUBJECT = "Hello Sameer — Connecting through your portfolio";
@@ -36,6 +47,25 @@ function buildEmailContent(data: PaperPlaneData) {
 }
 
 export function Contact() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [shouldLoadPlane, setShouldLoadPlane] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoadPlane(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "320px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const launchEmail = useCallback((method: EmailMethod, data: PaperPlaneData) => {
     const { recipient, subject, body } = buildEmailContent(data);
 
@@ -74,6 +104,7 @@ export function Contact() {
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
       className="scroll-mt-24 bg-background py-16 sm:py-24"
       aria-labelledby="contact-heading"
@@ -118,17 +149,21 @@ export function Contact() {
         <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
           {/* Left side: Interactive PaperPlane letter */}
           <div className="w-full max-w-[430px] lg:w-[430px] lg:shrink-0">
-            <PaperPlane
-              to="Sameer"
-              alignLeft
-              accent="#189660"
-              watermark={false}
-              defaultMessage={DEFAULT_MESSAGE}
-              sentTitle="Ready for takeoff!"
-              sentDescription="Your letter is ready in your email app. Just hit Send, and it'll find its way to me."
-              onLaunchEmail={launchEmail}
-              onCopyFallback={copyFallback}
-            />
+            {shouldLoadPlane ? (
+              <PaperPlane
+                to="Sameer"
+                alignLeft
+                accent="#189660"
+                watermark={false}
+                defaultMessage={DEFAULT_MESSAGE}
+                sentTitle="Ready for takeoff!"
+                sentDescription="Your letter is ready in your email app. Just hit Send, and it'll find its way to me."
+                onLaunchEmail={launchEmail}
+                onCopyFallback={copyFallback}
+              />
+            ) : (
+              <div className="w-full max-w-[430px] aspect-[430/548]" aria-hidden="true" />
+            )}
           </div>
 
           {/* Right side: Open flight space with minimal hand-drawn accents */}

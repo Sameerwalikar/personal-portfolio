@@ -440,15 +440,12 @@ const measureKerning = (element: HTMLElement, text: string) => {
   });
 };
 
-const MaskedWord = ({ text, delay, from, reverse = false }: MaskedWordProps) => {
-  const { MOTION } = useElias();
+const MaskedWord = ({ text }: MaskedWordProps) => {
   const [kerning, setKerning] = useState<number[]>([]);
   const wordRef = useRef<HTMLSpanElement>(null);
   const reduceMotion = useReduce();
-  const started = useIntroStarted();
 
   const letters = [...text];
-  const offset = from === "below" ? "105%" : "-105%";
 
   useEffect(() => {
     let active = true;
@@ -462,25 +459,22 @@ const MaskedWord = ({ text, delay, from, reverse = false }: MaskedWordProps) => 
 
   return (
     <span ref={wordRef} aria-hidden className="inline-block whitespace-nowrap">
-      {letters.map((letter, index) => {
-        const order = reverse ? letters.length - 1 - index : index;
-        return (
-          <span
-            key={`${letter}-${index}`}
-            className="ea-letter-mask inline-block"
-            style={kerning[index] ? { marginRight: `${kerning[index]}em` } : undefined}
+      {letters.map((letter, index) => (
+        <span
+          key={`${letter}-${index}`}
+          className="ea-letter-mask inline-block"
+          style={kerning[index] ? { marginRight: `${kerning[index]}em` } : undefined}
+        >
+          <m.span
+            className="inline-block"
+            initial={false}
+            animate={{ transform: "translateY(0%)" }}
+            transition={reveal(reduceMotion, 0, 0.35)}
           >
-            <m.span
-              className="inline-block"
-              initial={{ transform: `translateY(${offset})` }}
-              animate={started ? { transform: "translateY(0%)" } : undefined}
-              transition={reveal(reduceMotion, delay + order * MOTION.letterStagger, 1.05)}
-            >
-              {letter}
-            </m.span>
-          </span>
-        );
-      })}
+            {letter}
+          </m.span>
+        </span>
+      ))}
     </span>
   );
 };
@@ -1686,12 +1680,13 @@ const HeroSection = () => {
                     width={IMAGES.portrait.width}
                     height={IMAGES.portrait.height}
                     fetchPriority="high"
-                    decoding="async"
+                    loading="eager"
+                    decoding="sync"
                     className="ea-portrait origin-bottom"
                     style={{ x: portraitX }}
-                    initial={{ clipPath: "inset(100% 0% 0% 0%)", scale: 1.06 }}
-                    animate={started ? { clipPath: "inset(0% 0% 0% 0%)", scale: 1 } : undefined}
-                    transition={reveal(reduceMotion, delays.portrait, 1.3)}
+                    initial={false}
+                    animate={{ scale: 1 }}
+                    transition={reveal(reduceMotion, 0, 0.4)}
                   />
                 )}
               </div>
@@ -1742,7 +1737,7 @@ const BLOCK_CSS = `
   --color-ea-border: #DDDCD5;
   --color-ea-paper: #EFE9DF;
 
-  --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-ea-display: var(--font-inter-display), ui-sans-serif, system-ui, sans-serif;
   --font-ea-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-ea-crayon: var(--font-crayon), ui-sans-serif, system-ui, sans-serif;
   --font-ea-mono: var(--font-crayon), ui-sans-serif, system-ui, sans-serif;

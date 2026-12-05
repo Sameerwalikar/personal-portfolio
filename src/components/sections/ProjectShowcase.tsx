@@ -285,7 +285,7 @@ export function ProjectShowcase({
                       alt={project.imageAlt}
                       fill
                       quality={95}
-                      sizes="(max-width: 767px) 100vw, 1000px"
+                      sizes="(max-width: 767px) 100vw, 520px"
                       className="object-contain"
                     />
                   </div>
@@ -361,7 +361,7 @@ export function ProjectShowcase({
                     alt=""
                     fill
                     quality={95}
-                    sizes="(max-width: 767px) 100vw, 1000px"
+                    sizes="(max-width: 767px) 100vw, 520px"
                     className="object-contain"
                   />
                 </div>

@@ -1,8 +1,8 @@
-export const dynamic = "force-dynamic";
-
 import { NextResponse } from "next/server";
 
 const LEETCODE_GRAPHQL = "https://leetcode.com/graphql";
+const VERIFIED_USERNAME = "SameerWalikar";
+const MIN_YEAR = 2020;
 
 const QUERY = `
   query userProfileCalendar($username: String!, $year: Int) {
@@ -18,50 +18,136 @@ const QUERY = `
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const username = searchParams.get("username") ?? "SameerWalikar";
-  const year     = parseInt(searchParams.get("year") ?? String(new Date().getFullYear()), 10);
+
+  // Reject unexpected or duplicate query parameters to prevent cache fragmentation
+  for (const key of searchParams.keys()) {
+    if (key !== "username" && key !== "year") {
+      return NextResponse.json(
+        { error: "Unsupported query parameter." },
+        { status: 400, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+  }
+  if (searchParams.getAll("username").length > 1 || searchParams.getAll("year").length > 1) {
+    return NextResponse.json(
+      { error: "Duplicate query parameters are not allowed." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  // Pin upstream lookup to the portfolio owner's verified LeetCode profile
+  const requestedUsername = searchParams.get("username");
+  if (requestedUsername !== null && requestedUsername !== VERIFIED_USERNAME) {
+    return NextResponse.json(
+      { error: "Unsupported username." },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const currentYear = new Date().getUTCFullYear();
+  const rawYear = searchParams.get("year");
+  let year = currentYear;
+  if (rawYear !== null) {
+    if (!/^\d{4}$/.test(rawYear)) {
+      return NextResponse.json(
+        { error: "Invalid year format." },
+        { status: 400, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    const parsedYear = Number.parseInt(rawYear, 10);
+    if (parsedYear < MIN_YEAR || parsedYear > currentYear) {
+      return NextResponse.json(
+        { error: `Year must be between ${MIN_YEAR} and ${currentYear}.` },
+        { status: 400, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    year = parsedYear;
+  }
 
   try {
     const res = await fetch(LEETCODE_GRAPHQL, {
       method: "POST",
       headers: {
-        "Content-Type":  "application/json",
-        "Referer":       "https://leetcode.com",
-        "Origin":        "https://leetcode.com",
-        "User-Agent":    "Mozilla/5.0 (compatible; portfolio-stats/1.0)",
+        "Content-Type": "application/json",
+        Referer: "https://leetcode.com",
+        Origin: "https://leetcode.com",
+        "User-Agent": "Mozilla/5.0 (compatible; portfolio-stats/1.0)",
       },
-      body: JSON.stringify({ query: QUERY, variables: { username, year } }),
-      /* No caching — always fresh at runtime */
-      cache: "no-store",
+      body: JSON.stringify({
+        query: QUERY,
+        variables: { username: VERIFIED_USERNAME, year },
+      }),
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!res.ok) {
       return NextResponse.json(
-        { error: `LeetCode API responded with ${res.status}` },
-        { status: 502 },
+        { error: "Upstream statistics temporarily unavailable." },
+        { status: 502, headers: { "Cache-Control": "no-store" } },
       );
     }
 
-    const json = await res.json();
-    const calendar = json?.data?.matchedUser?.userCalendar;
+    const json = (await res.json()) as {
+      data?: {
+        matchedUser?: {
+          userCalendar?: {
+            submissionCalendar?: unknown;
+            totalActiveDays?: unknown;
+            streak?: unknown;
+          };
+        };
+      };
+    };
 
-    if (!calendar) {
-      return NextResponse.json({ error: "No data returned" }, { status: 404 });
+    const calendar = json?.data?.matchedUser?.userCalendar;
+    if (
+      !calendar ||
+      typeof calendar.totalActiveDays !== "number" ||
+      typeof calendar.streak !== "number"
+    ) {
+      return NextResponse.json(
+        { error: "Statistics unavailable." },
+        { status: 502, headers: { "Cache-Control": "no-store" } },
+      );
     }
 
-    /* submissionCalendar is a JSON string of { "unixTimestamp": count } */
-    const parsed: Record<string, number> =
+    const rawCal =
       typeof calendar.submissionCalendar === "string"
-        ? JSON.parse(calendar.submissionCalendar)
+        ? (JSON.parse(calendar.submissionCalendar) as unknown)
         : calendar.submissionCalendar;
 
-    return NextResponse.json({
-      calendar: parsed,
-      totalActiveDays: calendar.totalActiveDays,
-      streak: calendar.streak,
-    });
-  } catch (err) {
-    console.error("[/api/leetcode] fetch error:", err);
-    return NextResponse.json({ error: "Failed to fetch" }, { status: 500 });
+    if (!rawCal || typeof rawCal !== "object" || Array.isArray(rawCal)) {
+      return NextResponse.json(
+        { error: "Invalid statistics payload." },
+        { status: 502, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    const sanitizedCalendar: Record<string, number> = {};
+    for (const [ts, count] of Object.entries(rawCal as Record<string, unknown>)) {
+      if (/^\d{9,12}$/.test(ts) && typeof count === "number" && Number.isFinite(count) && count >= 0) {
+        sanitizedCalendar[ts] = count;
+      }
+    }
+
+    return NextResponse.json(
+      {
+        calendar: sanitizedCalendar,
+        totalActiveDays: calendar.totalActiveDays,
+        streak: calendar.streak,
+      },
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+        },
+      },
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to load statistics." },
+      { status: 502, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

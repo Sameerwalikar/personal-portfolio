@@ -1,11 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { ExtraBadgeRow } from "@/components/skills/ExtraBadgeRow";
 import { FolderDeck } from "@/components/skills/FolderDeck";
-import { FinderModal } from "@/components/skills/FinderModal";
 import { SkillsDoodles } from "@/components/skills/SkillsDoodles";
 import { FolderItem } from "@/data/folders";
+
+const FinderModal = dynamic(
+  () => import("@/components/skills/FinderModal").then((m) => m.FinderModal),
+  { ssr: false },
+);
 
 export function Skills() {
   const [selectedFolder, setSelectedFolder] = useState<FolderItem | null>(null);
@@ -63,11 +68,13 @@ export function Skills() {
           <FolderDeck onSelectFolder={(folder) => setSelectedFolder(folder)} />
         </div>
 
-        {/* Finder Detail Modal */}
-        <FinderModal
-          folder={selectedFolder}
-          onClose={() => setSelectedFolder(null)}
-        />
+        {/* Finder Detail Modal (loaded on demand when a folder is opened) */}
+        {selectedFolder && (
+          <FinderModal
+            folder={selectedFolder}
+            onClose={() => setSelectedFolder(null)}
+          />
+        )}
       </div>
     </section>
   );

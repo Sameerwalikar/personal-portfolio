@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 import localFont from "next/font/local";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -10,6 +10,14 @@ import "./globals.css";
 const manrope = Manrope({
   subsets: ["latin"],
   variable: "--font-manrope",
+  display: "swap",
+});
+
+// Self-hosted at build time via next/font (zero runtime Google Fonts requests)
+const interDisplay = Inter({
+  subsets: ["latin"],
+  weight: "900",
+  variable: "--font-inter-display",
   display: "swap",
 });
 
@@ -55,16 +63,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        {/* Inter 900 is retained exclusively for the protected SAMEER WALIKAR hero display typography */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@900&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className={`${manrope.variable} ${crayonFont.variable} antialiased`}>
+      <body className={`${manrope.variable} ${interDisplay.variable} ${crayonFont.variable} antialiased`}>
         <ScrollProvider>
           <Header />
           <main>{children}</main>

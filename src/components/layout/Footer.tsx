@@ -1,7 +1,22 @@
 "use client";
 
-import FuzzyGazeFooter, { type FooterColumn } from "@/components/layout/FuzzyGazeFooter";
+import dynamic from "next/dynamic";
+import type { FooterColumn } from "@/components/layout/FuzzyGazeFooter";
 import { portfolioData } from "@/data/portfolio";
+
+const FuzzyGazeFooter = dynamic(
+  () => import("@/components/layout/FuzzyGazeFooter"),
+  {
+    ssr: false,
+    loading: () => (
+      <footer
+        className="w-full bg-[#189660]"
+        style={{ minHeight: "clamp(640px, 88svh, 820px)" }}
+        aria-hidden="true"
+      />
+    ),
+  },
+);
 
 const FOOTER_COLUMNS: FooterColumn[] = [
   {

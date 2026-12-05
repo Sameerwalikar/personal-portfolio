@@ -60,7 +60,6 @@ export interface PortfolioData {
     title: string;
     location: string;
     email: string;
-    phone: string;
     availability: string;
     summary: string;
     heroTagline: string;

@@ -620,6 +620,9 @@ function StatCard({ title, url }: { title: string; url: string }) {
         <img
           src={url}
           alt={title}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
           onLoad={() => setLoaded(true)}
           className={`h-auto w-full transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
         />

@@ -17,7 +17,7 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     year: "2026",
     githubUrl:
       "https://github.com/Sameerwalikar/Autonomous-CI-CD-Remediation-Agent",
-    image: "/images/projects/cicd.png",
+    image: "/images/projects/cicd.webp",
     imageAlt:
       "Autonomous CI/CD Remediation Agent web interface and pipeline diagnostics",
   },
@@ -29,7 +29,7 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     year: "2026",
     githubUrl:
       "https://github.com/Sameerwalikar/Orqen-AI-Native-Enterprise-Automation-Platform",
-    image: "/images/projects/orqen.png",
+    image: "/images/projects/orqen.webp",
     imageAlt: "Orqen AI enterprise multi-agent automation workspace",
   },
   {
@@ -38,7 +38,7 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     description:
       "Breaking language barriers through AI-powered voice translation, transforming spoken input into understandable speech across different languages.",
     githubUrl: "https://github.com/Sameerwalikar",
-    image: "/images/projects/aivoice.png",
+    image: "/images/projects/aivoice.webp",
     imageAlt: "AI Voice Translator speech translation interface",
   },
   {
@@ -47,7 +47,7 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     description:
       "An AI-powered threat intelligence engine that investigates suspicious URLs, analyzes security signals and streams actionable threat insights.",
     githubUrl: "https://github.com/Sameerwalikar/cybersheild-ai",
-    image: "/images/projects/cyber.png",
+    image: "/images/projects/cyber.webp",
     imageAlt: "CyberShield AI threat intelligence engine interface",
   },
 ];
