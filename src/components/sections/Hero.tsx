@@ -1,105 +1,82 @@
 "use client";
 
-import { useState } from "react";
 import { EliasHero, type EliasBook } from "@/components/sections/EliasHero";
-import Bb8Toggle from "@/components/ui/bb8-toggle";
 
-const PROJECT_BOOKS: EliasBook[] = [
+const ACHIEVEMENT_BOOKS: EliasBook[] = [
   {
-    label: "Featured Engineering Project",
-    title: "Autonomous CI/CD Agent",
-    coverLines: ["AUTONOMOUS", "CI/CD", "AGENT"],
-    topics: ["AI Agents", "DevOps", "Automation"],
-    art: "cicd",
+    label: "1st Runner-Up — Build With AI",
+    title: "Build With AI",
+    coverKicker: ["1ST", "RUNNER-UP"],
+    coverLines: ["BUILD", "WITH AI"],
+    topics: ["International", "AI", "24 Hours"],
+    art: "bwai",
     colors: {
-      cover: "#D3E3D2",
-      type: "#172C23",
-      spine: "#8FB59A",
+      cover: "#DCEFE5",
+      type: "#183D2D",
+      spine: "#82B99D",
     },
-    chapter: "Case Study 01",
-    chapterTitle: "When pipelines fix themselves",
-    text: "An autonomous AI agent that diagnoses GitHub Actions failures, identifies root causes using repository context and generates corrective pull requests.",
+    chapter: "Achievement 01",
+    chapterTitle: "Building against the clock.",
+    text: "Secured first runner-up at the Build With AI International 24-Hour Hackathon hosted at Presidency University. The experience reinforced my interest in building intelligent solutions, collaborating under pressure and turning ideas into working software within demanding time constraints.",
   },
   {
-    label: "Privacy Engineering",
-    title: "D-Crypt",
-    coverLines: ["D-CRYPT", "PRIVACY", "BY DESIGN"],
-    topics: ["Security", "Privacy", "AI"],
-    art: "dcrypt",
+    label: "Winner — Backend Heist",
+    title: "Backend Heist",
+    coverKicker: ["3RD", "PLACE"],
+    coverLines: ["BACKEND", "HEIST"],
+    topics: ["Backend", "Engineering", "GDG"],
+    art: "heist",
     colors: {
-      cover: "#E2DAF0",
-      type: "#29213D",
-      spine: "#B4A6D8",
+      cover: "#E0E5F1",
+      type: "#26354D",
+      spine: "#A1AFCB",
     },
-    chapter: "Case Study 02",
-    chapterTitle: "Privacy before transmission",
-    text: "A privacy-preserving platform that detects sensitive information, redacts confidential data and enables controlled file sharing through one-time access codes.",
+    chapter: "Achievement 02",
+    chapterTitle: "Behind every great interface.",
+    text: "Secured third place at Backend Heist, organized by GDG Presidency University. The achievement reflects my interest in backend engineering, problem-solving and building the systems that power reliable software beyond the visible interface.",
   },
   {
-    label: "Intelligent Infrastructure",
-    title: "Orqen AI",
-    coverLines: ["ORQEN", "AI-NATIVE", "WORKSPACE"],
-    topics: ["Multi-Agent Systems", "AI", "Workflows"],
-    art: "orqen",
+    label: "Winner — AWS Innovation Challenge",
+    title: "AWS Innovation Challenge",
+    coverKicker: ["3RD", "PLACE"],
+    coverLines: ["AWS", "INNOVATION", "CHALLENGE"],
+    topics: ["AWS", "Cloud", "30 Hours"],
+    art: "aws",
     colors: {
-      cover: "#D3E6F1",
-      type: "#172C3D",
-      spine: "#A3C8DE",
+      cover: "#EDE5D2",
+      type: "#403B29",
+      spine: "#C5B58D",
     },
-    chapter: "Case Study 03",
-    chapterTitle: "Beyond the chatbot",
-    text: "An AI-native enterprise workspace designed to deploy agents, orchestrate workflows and build intelligent data pipelines within a unified platform.",
+    chapter: "Achievement 03",
+    chapterTitle: "Thirty hours. One team. A podium finish.",
+    text: "Our team, Neon Noodles, secured third place at the AWS Innovation Challenge 2026, a 30-hour offline hackathon organized by the AWS Student Builder Group at Presidency University, Bengaluru, on September 29–30, 2026.",
+    meta: [
+      { label: "Team", value: "Neon Noodles" },
+      { label: "Venue", value: "Presidency University, Bengaluru" },
+    ],
   },
   {
-    label: "Blockchain Infrastructure",
-    title: "LaunchOS",
-    coverLines: ["LAUNCH", "OS"],
-    topics: ["Solana", "AI", "MCP"],
-    art: "launchos",
+    label: "Beyond the Code",
+    title: "Built to Solve",
+    coverLines: ["BUILT", "TO", "SOLVE."],
+    topics: ["Curiosity", "Engineering", "Purpose"],
+    art: "philosophy",
     colors: {
-      cover: "#F8DCCB",
-      type: "#39241D",
-      spine: "#EAB295",
+      cover: "#E4DEF0",
+      type: "#332B47",
+      spine: "#B2A3D0",
     },
-    chapter: "Case Study 04",
-    chapterTitle: "From intelligence to execution",
-    text: "An AI-native launchpad concept exploring how conversational intelligence, MCP and Solana infrastructure can simplify blockchain workflows.",
+    chapter: "A Personal Note",
+    chapterTitle: "I don't just write code. I build systems that work.",
+    text: "I'm drawn to problems that require more than a straightforward solution. Whether it's an AI agent diagnosing failed pipelines, a privacy platform protecting sensitive information or an intelligent enterprise workflow, I enjoy understanding how systems work and finding ways to make them better.",
   },
 ];
 
 export function Hero() {
-  // true = real transparent editorial portrait (/profile.webp), false = pixel art (/images/pixel.png)
-  const [isRealPhoto, setIsRealPhoto] = useState(true);
-
-  const portrait = isRealPhoto
-    ? {
-        src: "/profile.webp",
-        alt: "Sameer Walikar — Full Stack and AI Developer",
-        width: 428,
-        height: 708,
-      }
-    : {
-        src: "/images/pixel.png",
-        alt: "Sameer Walikar — pixel art portrait",
-        width: 948,
-        height: 1659,
-      };
-
-  const graphicModeControl = (
-    <div className="inline-flex items-center gap-2.5 rounded-full border border-[#171412]/15 bg-[#FBF9F5]/90 px-3.5 py-1.5 shadow-sm">
-      <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#77736C] select-none whitespace-nowrap leading-none">
-        Graphic Mode
-      </span>
-      <div style={{ fontSize: "5px" }} className="flex items-center">
-        <Bb8Toggle checked={isRealPhoto} onChange={setIsRealPhoto} />
-      </div>
-    </div>
-  );
-
   return (
     <EliasHero
       brand={{ name: "SW", href: "#" }}
-      navStatus={{ label: "Available for Work", detail: "Bengaluru, India" }}
+      navStatus={{ label: "", detail: "Bengaluru, India" }}
       navLinks={{
         left: [
           { label: "Work", href: "#work" },
@@ -119,12 +96,17 @@ export function Hero() {
         description:
           "I'm a Computer Engineering student from India, building full-stack applications, autonomous AI agents and intelligent systems that solve real-world problems.",
       }}
-      portrait={portrait}
-      books={PROJECT_BOOKS}
+      portrait={{
+        src: "/profile.webp",
+        alt: "Sameer Walikar — Full Stack and AI Developer",
+        width: 428,
+        height: 708,
+      }}
+      books={ACHIEVEMENT_BOOKS}
       bookCard={{
-        href: "#work",
+        href: "#achievements",
         open: "Open",
-        close: "Close and show the next project",
+        close: "Close and show the next publication",
         folio: "1",
       }}
       letter={{
@@ -148,7 +130,7 @@ export function Hero() {
         { label: "LeetCode", href: "https://leetcode.com/u/sameerwalikar999" },
       ]}
       motion={{
-        bookCycle: 5,
+        bookCycle: 6,
         letter: {
           perCharacter: 0.055,
           pauseAfterPunctuation: 0.3,
@@ -157,7 +139,6 @@ export function Hero() {
           sealHold: 4.8,
         },
       }}
-      graphicModeControl={graphicModeControl}
     />
   );
 }

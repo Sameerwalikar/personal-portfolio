@@ -48,37 +48,29 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="border-t border-border/40 bg-surface/50 py-24 sm:py-32 relative overflow-hidden"
+      className="border-t border-border bg-surface-elevated/40 py-24 sm:py-32 relative overflow-hidden"
       aria-labelledby="contact-heading"
     >
       <div className="section-container relative">
-        {/* Soft green radial blur behind the card */}
-        <div className="absolute inset-0 -z-10 flex items-center justify-center">
-          <div className="h-[250px] w-[250px] md:h-[350px] md:w-[350px] rounded-full bg-emerald-500/10 blur-[80px] md:blur-[120px] pointer-events-none"></div>
-        </div>
-
         <motion.div
-          className="relative overflow-hidden glass mx-auto max-w-3xl rounded-3xl p-8 sm:p-12 border border-white/10 hover:border-emerald-500/30 transition-colors duration-500"
+          className="relative overflow-hidden mx-auto max-w-3xl rounded-3xl p-8 sm:p-12 bg-surface border border-border hover:border-accent/40 transition-colors duration-300 shadow-sm"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          whileHover={{
-            boxShadow: "0 0 30px rgba(16, 185, 129, 0.12)",
-          }}
         >
           {/* Card Header Content */}
           <div className="text-center mb-8 max-w-2xl mx-auto">
             <div className="mb-3 inline-flex items-center justify-center gap-2">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2BD78E] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2BD78E]"></span>
               </span>
               <p className="text-xs md:text-sm font-medium uppercase tracking-widest text-accent">
                 Available for Select Projects
               </p>
             </div>
             
-            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-foreground bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
+            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-foreground">
               {contact.headline}
             </h2>
             

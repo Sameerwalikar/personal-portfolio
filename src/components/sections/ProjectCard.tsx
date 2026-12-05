@@ -33,7 +33,7 @@ export function ProjectCard({ project, isActive }: ProjectCardProps) {
             <div
               className="pointer-events-none absolute inset-0 z-10 rounded-2xl"
               style={{
-                boxShadow: "inset 0 0 0 1px rgba(34,197,94,0.08)",
+                boxShadow: "inset 0 0 0 1px rgba(23,20,18,0.06)",
               }}
               aria-hidden
             />

@@ -4,16 +4,16 @@ import { motion } from "framer-motion";
 import { ExternalLink } from "lucide-react";
 import { GitHubCalendar as GitHubCalendarLib } from "react-github-calendar";
 
-/* Green scale matching the site's accent palette */
+/* Green scale matching the cream-and-green palette */
 const THEME = {
-  light: ["#0d2818", "#1a3d2b", "#1e6b3a", "#22c55e", "#4ade80"],
-  dark:  ["#0d2818", "#1a3d2b", "#1e6b3a", "#22c55e", "#4ade80"],
+  light: ["#E1F3E9", "#A7E8C9", "#5BDFAA", "#2BD78E", "#189660"],
+  dark:  ["#E1F3E9", "#A7E8C9", "#5BDFAA", "#2BD78E", "#189660"],
 };
 
 export function GitHubCalendar() {
   return (
     <motion.div
-      className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-lg backdrop-blur-md"
+      className="rounded-2xl border border-border bg-surface p-5 shadow-sm"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}

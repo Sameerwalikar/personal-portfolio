@@ -11,7 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { PointerEvent as ReactPointerEvent, ReactNode, SVGProps } from "react";
+import type { PointerEvent as ReactPointerEvent, SVGProps } from "react";
 import {
   animate,
   AnimatePresence,
@@ -38,16 +38,24 @@ export interface EliasNavItem {
   active?: boolean;
 }
 
+export interface EliasBookMeta {
+  label: string;
+  value: string;
+  href?: string;
+}
+
 export interface EliasBook {
   label: string;
   title: string;
+  coverKicker?: string[];
   coverLines: string[];
   topics: string[];
-  art: "cicd" | "dcrypt" | "orqen" | "launchos";
+  art: "bwai" | "heist" | "aws" | "philosophy";
   colors: { cover: string; type: string; spine: string };
   chapter: string;
   chapterTitle: string;
   text: string;
+  meta?: EliasBookMeta[];
 }
 
 export interface EliasLetter {
@@ -121,7 +129,6 @@ export interface EliasProps {
   splash?: Partial<EliasSplash>;
   reducedMotion?: boolean;
   className?: string;
-  graphicModeControl?: ReactNode;
 }
 
 /* ----------------------------- Defaults ----------------------------- */
@@ -137,20 +144,20 @@ const DEFAULT_MOTION: EliasMotion = {
     book: 0.6,
     pad: 0.7,
     intro: 0.8,
-    socials: 1.15,
+    socials: 1.1,
   },
   letterStagger: 0.055,
   depth: { portrait: 14, first: 6, last: 9 },
   letter: {
-    perCharacter: 0.075,
-    pauseAfterPunctuation: 0.36,
-    beforeSeal: 1.4,
+    perCharacter: 0.055,
+    pauseAfterPunctuation: 0.3,
+    beforeSeal: 3,
     press: 0.8,
     sealHold: 4.8,
   },
   bookTilt: 14,
   bookOpen: 34,
-  bookCycle: 5,
+  bookCycle: 6,
   spotlight: { radius: 145, readyAfter: 2.1 },
   cursor: { dot: 10, ring: 44, disc: 72, readLabel: "Click" },
 };
@@ -186,7 +193,6 @@ interface EliasContextValue {
   MOTION: EliasMotion;
   SPLASH: EliasSplash;
   REDUCED: boolean | undefined;
-  GRAPHIC_MODE_CONTROL: ReactNode;
   DUOTONE_ID: string;
   OUTLINE_ID: string;
 }
@@ -247,6 +253,10 @@ const reveal = (reduceMotion: boolean | null, delay: number, duration = 1): Tran
 
 /* ----------------------------- SVG Filters ----------------------------- */
 
+/**
+ * Green ink duotone (#171412 ink -> warm dark -> #2BD78E green accent -> #F4F2ED cream)
+ * and 2px inner outline filter.
+ */
 const AuthorInkFilters = ({
   duotoneId,
   outlineId,
@@ -260,9 +270,9 @@ const AuthorInkFilters = ({
           values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"
         />
         <feComponentTransfer>
-          <feFuncR type="table" tableValues="0.090 0.25 1 0.957" />
-          <feFuncG type="table" tableValues="0.078 0.215 0.282 0.949" />
-          <feFuncB type="table" tableValues="0.071 0.195 0.161 0.929" />
+          <feFuncR type="table" tableValues="0.090 0.18 0.169 0.957" />
+          <feFuncG type="table" tableValues="0.078 0.24 0.843 0.949" />
+          <feFuncB type="table" tableValues="0.071 0.20 0.557 0.929" />
         </feComponentTransfer>
       </filter>
 
@@ -276,100 +286,86 @@ const AuthorInkFilters = ({
 
 /* ----------------------------- Book Cover Artwork ----------------------------- */
 
-/** Autonomous CI/CD Agent: connected pipeline nodes & automated pull-request repair */
-const CoverArtCicd = (props: SVGProps<SVGSVGElement>) => {
+/** Book 01 — Build With AI: 24-hour clock dial + connected AI nodes + achievement mark */
+const CoverArtBwai = (props: SVGProps<SVGSVGElement>) => {
   return (
     <svg viewBox="0 0 100 139" preserveAspectRatio="xMidYMid slice" aria-hidden {...props}>
-      <rect width="100" height="139" fill="#D3E3D2" />
-      <rect y="122" width="100" height="17" fill="#BDD4BD" />
-      {/* Pipeline connector tracks */}
+      <rect width="100" height="139" fill="#DCEFE5" />
+      {/* Subtle bottom clock arc */}
+      <circle cx="72" cy="112" r="24" fill="#CBE6D8" />
+      <circle cx="72" cy="112" r="16" fill="none" stroke="#82B99D" strokeWidth="1.6" strokeDasharray="3 2.5" />
+      <line x1="72" y1="112" x2="72" y2="101" stroke="#183D2D" strokeWidth="1.8" strokeLinecap="round" opacity="0.55" />
+      <line x1="72" y1="112" x2="81" y2="112" stroke="#183D2D" strokeWidth="1.8" strokeLinecap="round" opacity="0.55" />
+      {/* Connected AI nodes */}
+      <line x1="20" y1="106" x2="42" y2="96" stroke="#82B99D" strokeWidth="1.8" />
+      <line x1="42" y1="96" x2="36" y2="120" stroke="#82B99D" strokeWidth="1.8" />
+      <circle cx="20" cy="106" r="3.6" fill="#82B99D" />
+      <circle cx="42" cy="96" r="4.5" fill="#183D2D" opacity="0.5" />
+      <circle cx="36" cy="120" r="3.2" fill="#82B99D" />
+    </svg>
+  );
+};
+
+/** Book 02 — Backend Heist: connected server blocks & database geometry */
+const CoverArtHeist = (props: SVGProps<SVGSVGElement>) => {
+  return (
+    <svg viewBox="0 0 100 139" preserveAspectRatio="xMidYMid slice" aria-hidden {...props}>
+      <rect width="100" height="139" fill="#E0E5F1" />
+      {/* Interconnected backend lines */}
+      <path d="M26 102 H54 V116 H78" fill="none" stroke="#A1AFCB" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M54 102 V88 H76" fill="none" stroke="#A1AFCB" strokeWidth="1.8" strokeLinecap="round" />
+      {/* Server / database blocks */}
+      <rect x="14" y="95" width="22" height="14" rx="2.5" fill="#C4CFE4" />
+      <rect x="18" y="100" width="10" height="2.2" rx="1" fill="#26354D" opacity="0.45" />
+      <rect x="64" y="82" width="22" height="12" rx="2.5" fill="#A1AFCB" />
+      <rect x="64" y="110" width="22" height="12" rx="2.5" fill="#C4CFE4" />
+      <circle cx="54" cy="102" r="3.5" fill="#26354D" opacity="0.5" />
+    </svg>
+  );
+};
+
+/** Book 03 — AWS Innovation Challenge: cloud geometry + connected compute nodes + podium marker */
+const CoverArtAws = (props: SVGProps<SVGSVGElement>) => {
+  return (
+    <svg viewBox="0 0 100 139" preserveAspectRatio="xMidYMid slice" aria-hidden {...props}>
+      <rect width="100" height="139" fill="#EDE5D2" />
+      {/* Soft cloud silhouette */}
+      <circle cx="62" cy="104" r="14" fill="#E1D5BA" />
+      <circle cx="76" cy="106" r="11" fill="#E1D5BA" />
+      <rect x="52" y="106" width="32" height="12" rx="6" fill="#E1D5BA" />
+      {/* Connected nodes */}
+      <line x1="22" y1="112" x2="44" y2="102" stroke="#C5B58D" strokeWidth="1.8" />
+      <line x1="44" y1="102" x2="64" y2="108" stroke="#C5B58D" strokeWidth="1.8" />
+      <circle cx="22" cy="112" r="3.5" fill="#C5B58D" />
+      <circle cx="44" cy="102" r="4" fill="#403B29" opacity="0.45" />
+      {/* Subtle 3-step podium marker */}
+      <rect x="16" y="122" width="8" height="7" rx="1" fill="#C5B58D" />
+      <rect x="25" y="119" width="8" height="10" rx="1" fill="#403B29" opacity="0.35" />
+      <rect x="34" y="124" width="8" height="5" rx="1" fill="#C5B58D" />
+    </svg>
+  );
+};
+
+/** Book 04 — Personal Philosophy: architectural blueprint grid + continuous curiosity path */
+const CoverArtPhilosophy = (props: SVGProps<SVGSVGElement>) => {
+  return (
+    <svg viewBox="0 0 100 139" preserveAspectRatio="xMidYMid slice" aria-hidden {...props}>
+      <rect width="100" height="139" fill="#E4DEF0" />
+      {/* Architectural blueprint lines */}
+      <line x1="16" y1="92" x2="84" y2="92" stroke="#B2A3D0" strokeWidth="1" strokeDasharray="3 3" />
+      <line x1="16" y1="114" x2="84" y2="114" stroke="#B2A3D0" strokeWidth="1" strokeDasharray="3 3" />
+      <rect x="20" y="96" width="16" height="16" fill="none" stroke="#B2A3D0" strokeWidth="1.6" />
+      <circle cx="72" cy="104" r="10" fill="none" stroke="#B2A3D0" strokeWidth="1.6" />
+      {/* Continuous path */}
       <path
-        d="M20 96 H44 C50 96 52 82 58 82 H80"
+        d="M20 116 C36 96, 52 122, 72 104"
         fill="none"
-        stroke="#8FB59A"
-        strokeWidth="2.8"
+        stroke="#332B47"
+        strokeWidth="2"
         strokeLinecap="round"
+        opacity="0.5"
       />
-      <path
-        d="M20 110 H52 C58 110 60 96 68 96 H80"
-        fill="none"
-        stroke="#A9C8B1"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      {/* Pipeline stage nodes */}
-      <circle cx="20" cy="96" r="5.5" fill="#8FB59A" />
-      <circle cx="20" cy="110" r="4.5" fill="#A9C8B1" />
-      <circle cx="52" cy="89" r="7" fill="#E6EFDF" />
-      <circle cx="52" cy="89" r="3.5" fill="#172C23" opacity="0.55" />
-      <circle cx="80" cy="82" r="5.5" fill="#172C23" opacity="0.65" />
-      <circle cx="80" cy="96" r="4.5" fill="#8FB59A" />
-    </svg>
-  );
-};
-
-/** D-Crypt: privacy boundaries, encrypted pathways & redacted shield layers */
-const CoverArtDcrypt = (props: SVGProps<SVGSVGElement>) => {
-  return (
-    <svg viewBox="0 0 100 139" preserveAspectRatio="xMidYMid slice" aria-hidden {...props}>
-      <rect width="100" height="139" fill="#E2DAF0" />
-      <circle cx="72" cy="98" r="28" fill="#D2C6E8" />
-      <circle cx="72" cy="98" r="17" fill="#ECE6F6" />
-      {/* Privacy boundary bars */}
-      <rect x="16" y="88" width="38" height="5" rx="2.5" fill="#B4A6D8" />
-      <rect x="16" y="98" width="26" height="5" rx="2.5" fill="#29213D" opacity="0.45" />
-      <rect x="16" y="108" width="46" height="5" rx="2.5" fill="#B4A6D8" />
-      {/* Encrypted node */}
-      <rect x="65" y="91" width="14" height="14" rx="4" fill="#B4A6D8" />
-      <circle cx="72" cy="98" r="3" fill="#29213D" opacity="0.65" />
-    </svg>
-  );
-};
-
-/** Orqen AI: connected multi-agent nodes and orchestration hub */
-const CoverArtOrqen = (props: SVGProps<SVGSVGElement>) => {
-  const nodes = [
-    { x: 24, y: 88 },
-    { x: 76, y: 84 },
-    { x: 30, y: 116 },
-    { x: 74, y: 114 },
-  ];
-  return (
-    <svg viewBox="0 0 100 139" preserveAspectRatio="xMidYMid slice" aria-hidden {...props}>
-      <rect width="100" height="139" fill="#D3E6F1" />
-      <circle cx="50" cy="100" r="24" fill="#E4F0F7" />
-      {nodes.map((n) => (
-        <line
-          key={`${n.x}-${n.y}`}
-          x1="50"
-          y1="100"
-          x2={n.x}
-          y2={n.y}
-          stroke="#A3C8DE"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-      ))}
-      {nodes.map((n) => (
-        <circle key={`dot-${n.x}-${n.y}`} cx={n.x} cy={n.y} r="4.5" fill="#A3C8DE" />
-      ))}
-      <circle cx="50" cy="100" r="8" fill="#172C3D" opacity="0.65" />
-      <circle cx="50" cy="100" r="3.5" fill="#E4F0F7" />
-    </svg>
-  );
-};
-
-/** LaunchOS: execution layers and blockchain connectivity */
-const CoverArtLaunchos = (props: SVGProps<SVGSVGElement>) => {
-  return (
-    <svg viewBox="0 0 100 139" preserveAspectRatio="xMidYMid slice" aria-hidden {...props}>
-      <rect width="100" height="139" fill="#F8DCCB" />
-      <circle cx="50" cy="96" r="34" fill="#FBE7DA" />
-      {/* Stacked execution layers */}
-      <rect x="20" y="108" width="60" height="7" rx="3.5" fill="#EAB295" />
-      <rect x="26" y="96" width="48" height="7" rx="3.5" fill="#F3C7AE" />
-      <rect x="32" y="84" width="36" height="7" rx="3.5" fill="#39241D" opacity="0.55" />
-      <circle cx="50" cy="70" r="6" fill="#FF4829" opacity="0.75" />
+      <circle cx="72" cy="104" r="3.2" fill="#332B47" opacity="0.6" />
     </svg>
   );
 };
@@ -558,7 +554,7 @@ const InkCursor = () => {
           transition={{ duration: 0.35, ease: EASE }}
         />
         <m.div
-          className="bg-ea-accent text-ea-page absolute grid place-items-center rounded-full text-[11px] font-medium tracking-[0.18em] uppercase"
+          className="bg-ea-accent text-ea-ink absolute grid place-items-center rounded-full text-[11px] font-semibold tracking-[0.18em] uppercase"
           style={{ width: disc, height: disc, left: -disc / 2, top: -disc / 2 }}
           initial={{ transform: "scale(0)", opacity: 0 }}
           animate={
@@ -703,19 +699,19 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
           </defs>
 
           <g clipPath={`url(#${wipeId})`} filter={`url(#${OUTLINE_ID})`} textAnchor="middle">
-            <text x={500} y={248} fontSize={238} letterSpacing="0.02em" fill="var(--color-ea-accent)">
+            <text x={500} y={248} fontSize={210} letterSpacing="0.02em" fill="var(--color-ea-accent)">
               {NAME.first.toUpperCase()}
             </text>
-            <text x={500} y={416} fontSize={174} letterSpacing="0.02em" fill="var(--color-ea-page)">
+            <text x={500} y={412} fontSize={164} letterSpacing="0.02em" fill="var(--color-ea-page)">
               {NAME.last.toUpperCase()}
             </text>
           </g>
 
           <g clipPath={`url(#${clipId})`} textAnchor="middle">
-            <text x={500} y={248} fontSize={238} letterSpacing="0.02em" fill="var(--color-ea-accent)">
+            <text x={500} y={248} fontSize={210} letterSpacing="0.02em" fill="var(--color-ea-accent)">
               {NAME.first.toUpperCase()}
             </text>
-            <text x={500} y={416} fontSize={174} letterSpacing="0.02em" fill="var(--color-ea-page)">
+            <text x={500} y={412} fontSize={164} letterSpacing="0.02em" fill="var(--color-ea-page)">
               {NAME.last.toUpperCase()}
             </text>
           </g>
@@ -745,7 +741,7 @@ const NavLink = ({ label, href, active = false, step }: NavLinkProps) => {
         aria-current={active ? "page" : undefined}
         className={cn(
           "ea-nav-link inline-flex min-h-10 items-center gap-2 font-medium uppercase",
-          active ? "text-ea-accent" : "text-ea-ink",
+          active ? "text-ea-accent-ink" : "text-ea-ink",
         )}
       >
         <span className="ea-roll">
@@ -782,7 +778,7 @@ const HeroNavbar = () => {
         <a
           href={BRAND.href}
           onClick={() => setMobileOpen(false)}
-          className="ea-nav-logo font-ea-display text-ea-accent overflow-y-clip leading-none font-black tracking-[-0.045em] uppercase"
+          className="ea-nav-logo font-ea-display text-ea-accent-ink overflow-y-clip leading-none font-black tracking-[-0.045em] uppercase"
         >
           <m.span
             className="block"
@@ -794,19 +790,24 @@ const HeroNavbar = () => {
           </m.span>
         </a>
 
-        <m.p
-          className="ea-nav-status"
-          initial={{ opacity: 0 }}
-          animate={started ? { opacity: 1 } : undefined}
-          transition={reveal(reduceMotion, MOTION.delays.nav + 0.5, 0.8)}
-        >
-          <span aria-hidden className="ea-nav-status-dot" />
-          {NAV_STATUS.label}
-          <span aria-hidden className="text-ea-accent">
-            ·
-          </span>
-          <span className="text-ea-ink">{NAV_STATUS.detail}</span>
-        </m.p>
+        {NAV_STATUS.detail && (
+          <m.p
+            className="ea-nav-status"
+            initial={{ opacity: 0 }}
+            animate={started ? { opacity: 1 } : undefined}
+            transition={reveal(reduceMotion, MOTION.delays.nav + 0.5, 0.8)}
+          >
+            {NAV_STATUS.label && (
+              <>
+                <span>{NAV_STATUS.label}</span>
+                <span aria-hidden className="text-ea-accent-ink">
+                  ·
+                </span>
+              </>
+            )}
+            <span className="text-ea-ink">{NAV_STATUS.detail}</span>
+          </m.p>
+        )}
 
         <ul className="ea-nav-left">
           {left.map((link, index) => (
@@ -838,7 +839,7 @@ const HeroNavbar = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="sm:hidden absolute inset-x-0 top-full mt-1 rounded-xl border border-[#171412]/15 bg-[#fbf9f5] p-4 shadow-lg"
+            className="sm:hidden absolute inset-x-0 top-full mt-1 rounded-xl border border-[#DDDCD5] bg-[#FBF9F5] p-4 shadow-lg"
           >
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
               {allLinks.map((link) => (
@@ -846,13 +847,13 @@ const HeroNavbar = () => {
                   key={link.label}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium uppercase tracking-wider text-ea-ink transition-colors hover:bg-[#efe9df] hover:text-ea-accent"
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium uppercase tracking-wider text-ea-ink transition-colors hover:bg-[#E1F3E9] hover:text-ea-accent-ink"
                 >
                   {link.label}
                 </a>
               ))}
               {NAV_CTA && (
-                <div className="mt-2 pt-2 border-t border-[#171412]/10">
+                <div className="mt-2 pt-2 border-t border-[#DDDCD5]">
                   <InkButton label={NAV_CTA.label} href={NAV_CTA.href} icon="up-right" />
                 </div>
               )}
@@ -888,7 +889,7 @@ const AuthorIntro = () => {
         {INTRO.roles.map((role, index) => (
           <Fragment key={role}>
             {index > 0 && (
-              <span aria-hidden className="text-ea-accent">
+              <span aria-hidden className="text-ea-accent-ink">
                 /
               </span>
             )}
@@ -948,7 +949,7 @@ const SocialLinks = () => {
           {index > 0 && (
             <m.li
               aria-hidden
-              className="text-ea-accent"
+              className="text-ea-accent-ink"
               initial={{ opacity: 0 }}
               animate={started ? { opacity: 1 } : undefined}
               transition={enter(index * 2 - 1)}
@@ -1162,10 +1163,10 @@ const TomorrowLetter = () => {
 /* ----------------------------- FeaturedBook ----------------------------- */
 
 const COVER_ART = {
-  cicd: CoverArtCicd,
-  dcrypt: CoverArtDcrypt,
-  orqen: CoverArtOrqen,
-  launchos: CoverArtLaunchos,
+  bwai: CoverArtBwai,
+  heist: CoverArtHeist,
+  aws: CoverArtAws,
+  philosophy: CoverArtPhilosophy,
 };
 
 const TURN_SPRING = { stiffness: 160, damping: 20, mass: 0.7 };
@@ -1206,7 +1207,7 @@ const FeaturedBook = () => {
   );
 
   const shiftX = useTransform(springOpen, (value) => `${value * 50}%`);
-  const scale = useTransform(springOpen, (value) => 1 + value * 0.2);
+  const scale = useTransform(springOpen, (value) => 1 + value * 0.34);
   const shadowScale = useTransform(springOpen, (value) => 1 + value * 1.1);
 
   const coverRotate = useTransform(
@@ -1218,6 +1219,14 @@ const FeaturedBook = () => {
   const { delays } = MOTION;
   const book = BOOKS[index];
   const CoverArt = COVER_ART[book.art];
+
+  // Responsive cover typography sizing based on longest line so no word ever clips
+  const longestTitleLen = Math.max(...book.coverLines.map((line) => line.length), 5);
+  const titleFontCqh = Math.min(7.8, 36 / longestTitleLen);
+  const longestKickerLen = book.coverKicker
+    ? Math.max(...book.coverKicker.map((line) => line.length), 4)
+    : 4;
+  const kickerFontCqh = Math.min(9.2, 36 / longestKickerLen);
 
   const coverStyle = {
     rotateY,
@@ -1357,18 +1366,44 @@ const FeaturedBook = () => {
                 </span>
                 <span className="ea-book-page">
                   <span className="ea-book-page-text">{book.text}</span>
+                  {book.meta && book.meta.length > 0 && (
+                    <span className="ea-book-page-meta">
+                      {book.meta.map((item) => (
+                        <span key={item.label} className="block">
+                          <strong>{item.label}:</strong> {item.value}
+                        </span>
+                      ))}
+                    </span>
+                  )}
                   <span className="ea-book-folio">{BOOK_CARD.folio}</span>
                 </span>
                 <span className="ea-book-hinge">
                   <m.span className="ea-book-cover" style={{ rotateY: coverRotate }}>
                     <span className="ea-book-cover-front">
                       <CoverArt className="ea-book-art" />
-                      <span className="ea-book-title font-ea-display">
-                        {book.coverLines.map((line) => (
-                          <span key={line} className="block">
-                            {line}
+                      <span className="ea-book-title-group">
+                        {book.coverKicker && (
+                          <span
+                            className="ea-book-kicker font-ea-display"
+                            style={{ fontSize: `${kickerFontCqh}cqh` }}
+                          >
+                            {book.coverKicker.map((line) => (
+                              <span key={line} className="block">
+                                {line}
+                              </span>
+                            ))}
                           </span>
-                        ))}
+                        )}
+                        <span
+                          className="ea-book-title font-ea-display"
+                          style={{ fontSize: `${titleFontCqh}cqh` }}
+                        >
+                          {book.coverLines.map((line) => (
+                            <span key={line} className="block">
+                              {line}
+                            </span>
+                          ))}
+                        </span>
                       </span>
                       <span className="ea-book-byline">
                         <span>{`${NAME.first} ${NAME.last}`.trim()}</span>
@@ -1422,7 +1457,7 @@ const FeaturedBook = () => {
             {book.topics.map((topic, position) => (
               <Fragment key={topic}>
                 {position > 0 && (
-                  <span aria-hidden className="text-ea-accent">
+                  <span aria-hidden className="text-ea-accent-ink">
                     {" / "}
                   </span>
                 )}
@@ -1433,7 +1468,7 @@ const FeaturedBook = () => {
         </m.span>
         <m.a
           href={BOOK_CARD.href}
-          aria-label={`Read about ${book.title}`}
+          aria-label={`View achievements — ${book.title}`}
           className="ea-book-arrow relative shrink-0 rounded-full after:absolute after:-inset-2"
           initial={{ transform: "scale(0) rotate(-90deg)" }}
           animate={started ? { transform: "scale(1) rotate(0deg)" } : undefined}
@@ -1458,7 +1493,6 @@ const HeroSection = () => {
   const {
     BOOKS,
     DUOTONE_ID,
-    GRAPHIC_MODE_CONTROL,
     IMAGES,
     LETTER: letter,
     MOTION,
@@ -1665,9 +1699,6 @@ const HeroSection = () => {
               {BOOKS.length > 0 && <FeaturedBook />}
             </OnScreenContext.Provider>
             <SocialLinks />
-            {GRAPHIC_MODE_CONTROL && (
-              <div className="ea-graphic-mode">{GRAPHIC_MODE_CONTROL}</div>
-            )}
           </m.div>
         </div>
       </IntroContext.Provider>
@@ -1683,9 +1714,14 @@ const BLOCK_CSS = `
 [data-slot='elias'],
 .ea-hero {
   --color-ea-page: #F4F2ED;
-  --color-ea-accent: #FF4829;
+  --color-ea-surface: #FBF9F5;
+  --color-ea-accent: #2BD78E;
+  --color-ea-accent-hover: #20B978;
+  --color-ea-accent-ink: #167F53;
+  --color-ea-accent-soft: #E1F3E9;
   --color-ea-ink: #171412;
   --color-ea-muted: #77736C;
+  --color-ea-border: #DDDCD5;
   --color-ea-paper: #EFE9DF;
 
   --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -1714,6 +1750,9 @@ const BLOCK_CSS = `
   }
   .text-ea-accent {
     color: var(--color-ea-accent);
+  }
+  .text-ea-accent-ink {
+    color: var(--color-ea-accent-ink);
   }
   .text-ea-muted {
     color: var(--color-ea-muted);
@@ -1926,24 +1965,6 @@ const BLOCK_CSS = `
     text-transform: uppercase;
     white-space: nowrap;
   }
-
-  .ea-nav-status-dot {
-    position: relative;
-    width: 7px;
-    height: 7px;
-    margin-right: 2px;
-    border-radius: 50%;
-    background: var(--color-ea-accent);
-  }
-
-  .ea-nav-status-dot::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--color-ea-accent);
-    animation: ea-breathe 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-  }
 }
 
 .ea-cta {
@@ -1956,7 +1977,7 @@ const BLOCK_CSS = `
   height: 44px;
   padding-inline: 20px 5px;
   overflow: hidden;
-  border: 1px solid rgb(23 20 18 / 0.4);
+  border: 1px solid rgb(23 20 18 / 0.35);
   border-radius: 999px;
   color: var(--color-ea-ink);
   font-size: 12.5px;
@@ -1993,8 +2014,8 @@ const BLOCK_CSS = `
   overflow: hidden;
   border-radius: 50%;
   background: var(--color-ea-accent);
-  color: var(--color-ea-page);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--color-ea-ink);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s;
 }
 
 .ea-cta-arrow {
@@ -2028,6 +2049,7 @@ const BLOCK_CSS = `
 
   .ea-cta:not(:disabled):hover .ea-cta-mark {
     transform: scale(1.06);
+    background: var(--color-ea-accent-hover);
   }
 
   .ea-cta:not(:disabled):hover .ea-cta-arrow-out {
@@ -2046,7 +2068,7 @@ const BLOCK_CSS = `
 .ea-cta:focus-visible {
   border-color: var(--color-ea-ink);
   color: var(--color-ea-page);
-  outline: 2px solid var(--color-ea-accent);
+  outline: 2px solid var(--color-ea-accent-ink);
   outline-offset: 3px;
 }
 
@@ -2066,8 +2088,7 @@ const BLOCK_CSS = `
     'intro'
     'pad'
     'book'
-    'socials'
-    'graphic';
+    'socials';
   row-gap: 36px;
 }
 
@@ -2100,13 +2121,13 @@ const BLOCK_CSS = `
 }
 
 .ea-name-first {
-  font-size: 22.6cqw;
+  font-size: 21.8cqw;
   margin-left: -0.039em;
 }
 
 .ea-name-last {
   align-self: flex-end;
-  font-size: 19cqw;
+  font-size: 18.6cqw;
   margin-right: -0.045em;
 }
 
@@ -2184,12 +2205,6 @@ const BLOCK_CSS = `
   grid-area: socials;
 }
 
-.ea-graphic-mode {
-  grid-area: graphic;
-  display: flex;
-  justify-content: flex-start;
-}
-
 @media (min-width: 640px) {
   .ea-canvas {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2197,17 +2212,12 @@ const BLOCK_CSS = `
       'figure figure'
       'intro book'
       'pad pad'
-      'socials graphic';
+      'socials socials';
     column-gap: 32px;
   }
 
   .ea-figure::after {
     height: 48cqw;
-  }
-
-  .ea-graphic-mode {
-    justify-content: flex-end;
-    align-items: center;
   }
 }
 
@@ -2220,7 +2230,7 @@ const BLOCK_CSS = `
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: 360px;
+  min-height: 340px;
 }
 
 .ea-letter-sheet,
@@ -2234,8 +2244,8 @@ const BLOCK_CSS = `
 .ea-letter-sheet {
   padding: 24px 22px 18px;
   border-radius: 4px;
-  background: #fbf9f5;
-  box-shadow: 0 18px 40px -18px rgb(23 20 18 / 0.45);
+  background: var(--color-ea-surface);
+  box-shadow: 0 18px 40px -18px rgb(23 20 18 / 0.35);
 }
 
 .ea-letter-eyebrow {
@@ -2256,9 +2266,9 @@ const BLOCK_CSS = `
   width: 74px;
   height: 74px;
   padding: 0 0 0 0.16em;
-  border: 2px solid var(--color-ea-accent);
+  border: 2px solid var(--color-ea-accent-ink);
   border-radius: 50%;
-  color: var(--color-ea-accent);
+  color: var(--color-ea-accent-ink);
   font-size: 10px;
   font-weight: 700;
   line-height: 1.3;
@@ -2270,8 +2280,9 @@ const BLOCK_CSS = `
     transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.3s,
     color 0.3s,
+    border-color 0.3s,
     opacity 0.4s;
-  opacity: 0.35;
+  opacity: 0.4;
 }
 
 .ea-letter-stamp.is-ready {
@@ -2280,7 +2291,8 @@ const BLOCK_CSS = `
 
 .ea-letter-stamp.is-pressed {
   background: var(--color-ea-accent);
-  color: var(--color-ea-page);
+  border-color: var(--color-ea-accent);
+  color: var(--color-ea-ink);
   transform: rotate(0deg) scale(0.86);
 }
 
@@ -2302,7 +2314,7 @@ const BLOCK_CSS = `
   border: 0;
   background: transparent;
   color: var(--color-ea-ink);
-  caret-color: var(--color-ea-accent);
+  caret-color: var(--color-ea-accent-ink);
   font-family: var(--font-ea-mono);
   font-size: 15.5px;
   line-height: 1.6;
@@ -2358,8 +2370,8 @@ const BLOCK_CSS = `
   border-radius: 6px;
   background: #e6dccb;
   box-shadow:
-    0 22px 40px -22px rgb(23 20 18 / 0.55),
-    0 2px 6px -2px rgb(23 20 18 / 0.18);
+    0 22px 40px -22px rgb(23 20 18 / 0.45),
+    0 2px 6px -2px rgb(23 20 18 / 0.15);
   container-type: inline-size;
   perspective: 900px;
 }
@@ -2424,12 +2436,12 @@ const BLOCK_CSS = `
   aspect-ratio: 1;
   margin: -8.5cqw 0 0 -8.5cqw;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff7457, var(--color-ea-accent) 55%, #c9361c);
+  background: radial-gradient(circle at 35% 30%, #52E6A8, var(--color-ea-accent) 55%, #168C5A);
   box-shadow:
-    0 3px 6px rgb(23 20 18 / 0.3),
-    inset 0 0 0 0.9cqw rgb(255 255 255 / 0.16);
-  color: rgb(246 244 240 / 0.9);
-  font-size: 7.5cqw;
+    0 3px 6px rgb(23 20 18 / 0.28),
+    inset 0 0 0 0.9cqw rgb(255 255 255 / 0.22);
+  color: var(--color-ea-ink);
+  font-size: 7cqw;
   font-weight: 900;
   line-height: 1;
 }
@@ -2442,15 +2454,15 @@ const BLOCK_CSS = `
   align-content: center;
   width: 23cqw;
   aspect-ratio: 1;
-  border: 0.5cqw solid var(--color-ea-accent);
+  border: 0.5cqw solid var(--color-ea-accent-ink);
   border-radius: 50%;
-  color: var(--color-ea-accent);
+  color: var(--color-ea-accent-ink);
   font-size: 2.6cqw;
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
 .ea-postmark::before {
@@ -2495,11 +2507,11 @@ const BLOCK_CSS = `
     --ea-slack: max(0px, 100cqh - 685 * var(--ea-u));
     --ea-head: calc(55 * var(--ea-u));
     --ea-portrait-max: max(738 * var(--ea-u), 640px);
-    --ea-portrait-left: max(100cqw - 975 * var(--ea-u), 265px);
+    --ea-portrait-left: max(100cqw - 965 * var(--ea-u), 265px);
     --ea-top: max(10 * var(--ea-u) + var(--ea-slack) * 0.15, 100cqh - var(--ea-portrait-max) - var(--ea-head));
     --ea-portrait-h: min(100cqh - var(--ea-top) - var(--ea-head), var(--ea-portrait-max));
-    --ea-last-top: calc(var(--ea-top) + 230 * var(--ea-u));
-    --ea-last-base: calc(var(--ea-top) + 394 * var(--ea-u));
+    --ea-last-top: calc(var(--ea-top) + 206 * var(--ea-u));
+    --ea-last-base: calc(var(--ea-top) + 372 * var(--ea-u));
     position: absolute;
     inset: 0;
     display: block;
@@ -2559,18 +2571,19 @@ const BLOCK_CSS = `
     white-space: nowrap;
   }
 
+  /* Sized so all 6 letters of SAMEER sit completely clear of the 304u book card */
   .ea-name-first {
     top: calc(var(--ea-top) - 0.136em);
     left: -0.039em;
     margin: 0;
-    font-size: calc(254 * var(--ea-u));
+    font-size: calc(214 * var(--ea-u));
   }
 
   .ea-name-last {
     top: calc(var(--ea-last-top) - 0.136em);
     right: -0.045em;
     margin: 0;
-    font-size: calc(198 * var(--ea-u));
+    font-size: calc(186 * var(--ea-u));
   }
 
   .ea-figure::after {
@@ -2580,10 +2593,10 @@ const BLOCK_CSS = `
   .ea-pad {
     position: absolute;
     z-index: 1;
-    top: calc(var(--ea-last-base) + 16 * var(--ea-u));
+    top: calc(var(--ea-last-base) + 18 * var(--ea-u));
     left: calc(600 * var(--ea-u));
     width: calc(100% - 600 * var(--ea-u));
-    height: calc(100% - var(--ea-last-base) - 16 * var(--ea-u));
+    height: calc(100% - var(--ea-last-base) - 18 * var(--ea-u));
   }
 
   .ea-pad-inner {
@@ -2674,40 +2687,33 @@ const BLOCK_CSS = `
     z-index: 1;
     top: var(--ea-top);
     right: 0;
-    width: calc(344 * var(--ea-u));
+    width: calc(304 * var(--ea-u));
   }
 
   .ea-book-frame {
     border-radius: calc(12 * var(--ea-u));
-    height: calc(200 * var(--ea-u));
+    height: calc(184 * var(--ea-u));
     aspect-ratio: auto;
   }
 
   .ea-book-caption {
-    gap: calc(10 * var(--ea-u));
+    gap: calc(8 * var(--ea-u));
     margin-top: calc(8 * var(--ea-u));
   }
 
   .ea-book-label {
-    font-size: max(12px, 14 * var(--ea-u));
+    font-size: max(11.5px, 13 * var(--ea-u));
   }
 
   .ea-book-topics {
-    font-size: max(11px, 12.5 * var(--ea-u));
+    font-size: max(10.5px, 11.5 * var(--ea-u));
   }
 
   .ea-socials {
     position: absolute;
     z-index: 3;
-    font-size: max(13px, 13 * var(--ea-u));
-    top: max(var(--ea-last-top) + 44 * var(--ea-u) + max(305 * var(--ea-u), 280px), 100% - 88 * var(--ea-u) - 40px);
-    left: 0;
-  }
-
-  .ea-graphic-mode {
-    position: absolute;
-    z-index: 4;
-    bottom: 14px;
+    font-size: max(13px, 13.5 * var(--ea-u));
+    bottom: max(22px, 32 * var(--ea-u));
     left: 0;
   }
 }
@@ -2717,7 +2723,7 @@ const BLOCK_CSS = `
 }
 
 .ea-book-arrow .ea-cta-mark {
-  --ea-cta-mark: clamp(22px, 28 * var(--ea-u, 1px), 28px);
+  --ea-cta-mark: clamp(22px, 26 * var(--ea-u, 1px), 26px);
 }
 
 @media (hover: hover) {
@@ -2788,7 +2794,7 @@ const BLOCK_CSS = `
   width: 46cqh;
   height: 7cqh;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(23 20 18 / 0.35), transparent);
+  background: radial-gradient(closest-side, rgb(23 20 18 / 0.28), transparent);
   filter: blur(4px);
 }
 
@@ -2837,7 +2843,7 @@ const BLOCK_CSS = `
 
 .ea-book-spine > span {
   color: var(--ea-cover-type, var(--color-ea-ink));
-  font-size: 3.1cqh;
+  font-size: 2.9cqh;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2850,33 +2856,44 @@ const BLOCK_CSS = `
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2.5cqh;
-  padding: 0 10% 0 14%;
-  background: linear-gradient(to right, rgb(23 20 18 / 0.12), transparent 14%), #fbf9f5;
+  gap: 2cqh;
+  padding: 6% 8% 12% 11%;
+  background: linear-gradient(to right, rgb(23 20 18 / 0.10), transparent 14%), #fbf9f5;
   transform: translateZ(calc(var(--ea-book-depth) / 2 - 2px));
 }
 
 .ea-book-page-chapter {
-  color: var(--color-ea-accent);
-  font-size: 3cqh;
-  font-weight: 600;
+  color: var(--color-ea-accent-ink);
+  font-size: 2.9cqh;
+  font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .ea-book-page-text {
   color: #2a2522;
-  font-size: 3.5cqh;
-  line-height: 1.48;
+  font-size: 3.1cqh;
+  line-height: 1.42;
+}
+
+.ea-book-page-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5cqh;
+  color: var(--color-ea-muted);
+  font-size: 2.5cqh;
+  line-height: 1.3;
+  border-top: 1px solid rgb(23 20 18 / 0.1);
+  padding-top: 1.5cqh;
 }
 
 .ea-book-folio {
   position: absolute;
-  bottom: 6%;
+  bottom: 4.5%;
   left: 0;
   right: 0;
   color: var(--color-ea-muted);
-  font-size: 3cqh;
+  font-size: 2.6cqh;
   text-align: center;
 }
 
@@ -2915,26 +2932,39 @@ const BLOCK_CSS = `
 .ea-book-cover-inside {
   justify-content: center;
   gap: 2.5cqh;
-  padding: 0 12%;
+  padding: 0 11%;
   border-radius: 5px 2px 2px 5px;
-  background: linear-gradient(to left, rgb(23 20 18 / 0.12), transparent 14%), #fbf9f5;
+  background: linear-gradient(to left, rgb(23 20 18 / 0.10), transparent 14%), #fbf9f5;
   transform: rotateY(180deg);
 }
 
 .ea-book-inside-title {
   color: var(--color-ea-ink);
-  font-size: 7.4cqh;
+  font-size: 6.4cqh;
   font-weight: 900;
-  line-height: 0.95;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.ea-book-title-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2cqh;
+}
+
+.ea-book-kicker {
+  font-weight: 900;
+  line-height: 0.92;
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
 .ea-book-title {
-  font-size: 8.6cqh;
-  font-weight: 900;
-  line-height: 0.94;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.015em;
   text-transform: uppercase;
 }
 
@@ -2942,10 +2972,11 @@ const BLOCK_CSS = `
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  font-size: 2.7cqh;
+  font-size: 2.5cqh;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  opacity: 0.85;
 }
 
 .ea-book-art {
@@ -2961,20 +2992,7 @@ const BLOCK_CSS = `
   position: relative;
 }
 
-@keyframes ea-breathe {
-  0% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(3);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ea-nav-status-dot::after,
   .ea-letter-caret {
     animation: none;
   }
@@ -2997,7 +3015,6 @@ export function EliasHero({
   splash,
   reducedMotion,
   className,
-  graphicModeControl,
 }: EliasProps) {
   const uid = useId().replace(/:/g, "");
   const duotoneId = `ea-ink-duotone-${uid}`;
@@ -3026,7 +3043,6 @@ export function EliasHero({
     },
     SPLASH: { ...DEFAULT_SPLASH, ...splash },
     REDUCED: reducedMotion,
-    GRAPHIC_MODE_CONTROL: graphicModeControl,
     DUOTONE_ID: duotoneId,
     OUTLINE_ID: outlineId,
   };

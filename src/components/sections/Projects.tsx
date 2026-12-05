@@ -58,8 +58,8 @@ function TabStrip({ project, isActive, onSelect, isLast }: TabStripProps) {
         className={cn(
           "mt-5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold tabular-nums transition-all duration-300",
           isActive
-            ? "border-accent bg-accent/20 text-accent shadow-[0_0_12px_rgba(34,197,94,0.35)]"
-            : "border-border/60 bg-surface-elevated text-muted group-hover:border-accent/40 group-hover:text-accent/70",
+            ? "border-accent bg-[#E1F3E9] text-accent"
+            : "border-border bg-surface-elevated text-muted group-hover:border-accent/40 group-hover:text-accent/70",
         )}
         aria-hidden
       >
@@ -88,7 +88,7 @@ function TabStrip({ project, isActive, onSelect, isLast }: TabStripProps) {
         className={cn(
           "mb-5 h-1.5 w-1.5 shrink-0 rounded-full transition-all duration-300",
           isActive
-            ? "bg-accent shadow-[0_0_6px_rgba(34,197,94,0.8)]"
+            ? "bg-[#2BD78E]"
             : "bg-border group-hover:bg-accent/40",
         )}
         aria-hidden
@@ -102,23 +102,23 @@ function DesktopLayout({ active, onSelect }: { active: number; onSelect: (i: num
 
   return (
     <div
-      className="hidden overflow-hidden rounded-3xl border border-border/60 bg-surface/60 backdrop-blur-xl lg:flex"
+      className="hidden overflow-hidden rounded-3xl border border-border bg-surface lg:flex"
       style={{
         boxShadow:
-          "0 0 0 1px rgba(34,197,94,0.06), 0 32px 80px -16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04)",
+          "0 0 0 1px rgba(23,20,18,0.04), 0 20px 50px -16px rgba(23,20,18,0.10)",
         minHeight: "600px",
       }}
       role="tablist"
       aria-label="Project tabs"
     >
       {/* Expanded panel — ~60% */}
-      <div className="relative flex min-w-0 flex-1 flex-col border-r border-border/50">
+      <div className="relative flex min-w-0 flex-1 flex-col border-r border-border">
         {/* Top gradient accent line */}
         <div
           className="absolute inset-x-0 top-0 h-px"
           style={{
             background:
-              "linear-gradient(90deg, transparent 0%, rgba(34,197,94,0.6) 30%, rgba(74,222,128,0.8) 55%, transparent 100%)",
+              "linear-gradient(90deg, transparent 0%, rgba(43,215,142,0.55) 30%, rgba(24,150,96,0.75) 55%, transparent 100%)",
           }}
           aria-hidden
         />

@@ -29,11 +29,11 @@ export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent text-background font-semibold transition-all duration-200 hover:bg-green-400 hover:scale-[1.02] active:scale-[0.95] hover:shadow-[0_0_20px_rgba(34,197,94,0.4)]",
+    "bg-[#2BD78E] text-[#171412] font-semibold transition-all duration-200 hover:bg-[#20B978] hover:scale-[1.02] active:scale-[0.95]",
   secondary: "glass text-foreground transition-all duration-200 hover:border-accent/50 hover:bg-surface-elevated hover:scale-[1.02] active:scale-[0.95]",
   ghost: "text-muted transition-all duration-200 hover:text-accent hover:bg-accent-glow active:scale-[0.95]",
   outline:
-    "border border-accent/40 text-accent transition-all duration-200 hover:bg-accent/10 hover:border-accent hover:scale-[1.02] active:scale-[0.95] hover:shadow-[0_0_20px_rgba(34,197,94,0.15)]",
+    "border border-accent/45 text-accent transition-all duration-200 hover:bg-[#E1F3E9] hover:border-accent hover:scale-[1.02] active:scale-[0.95]",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {

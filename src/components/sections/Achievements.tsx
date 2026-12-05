@@ -67,7 +67,7 @@ export function Achievements() {
         <BentoGrid className="lg:grid-rows-3 lg:auto-rows-auto">
           {cardData.map((card) => {
             const background = card.imageSrc ? (
-              <div className="absolute inset-0 w-full h-full opacity-20 dark:opacity-30 group-hover:scale-105 transition-transform duration-500">
+              <div className="absolute inset-0 w-full h-full opacity-15 group-hover:opacity-20 group-hover:scale-105 transition-all duration-500">
                 <Image
                   src={card.imageSrc}
                   alt={card.title}
@@ -78,8 +78,8 @@ export function Achievements() {
                 />
               </div>
             ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-transparent to-emerald-950/20 opacity-60 transition-all duration-300 group-hover:from-emerald-500/15">
-                <Users className="absolute right-4 bottom-4 h-32 w-32 text-emerald-500/5 transform translate-x-4 translate-y-4" />
+              <div className="absolute inset-0 bg-[#E1F3E9]/50 transition-all duration-300 group-hover:bg-[#E1F3E9]/80">
+                <Users className="absolute right-4 bottom-4 h-32 w-32 text-accent/10 transform translate-x-4 translate-y-4" />
               </div>
             );
 

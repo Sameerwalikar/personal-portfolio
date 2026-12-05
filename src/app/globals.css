@@ -1,17 +1,28 @@
 @import "tailwindcss";
 
+:root {
+  --portfolio-background: #F4F2ED;
+  --portfolio-surface: #FBF9F5;
+  --portfolio-accent: #2BD78E;
+  --portfolio-accent-hover: #20B978;
+  --portfolio-text: #171412;
+  --portfolio-muted: #77736C;
+  --portfolio-border: #DDDCD5;
+  --portfolio-accent-soft: #E1F3E9;
+}
+
 @theme {
-  --color-background: #050a07;
-  --color-surface: #0a1410;
-  --color-surface-elevated: #0f1f18;
-  --color-border: #1a3328;
-  --color-border-subtle: #142820;
-  --color-foreground: #e8f5ef;
-  --color-muted: #8fb5a3;
-  --color-accent: #22c55e;
-  --color-accent-bright: #4ade80;
-  --color-accent-dim: #16a34a;
-  --color-accent-glow: rgba(34, 197, 94, 0.15);
+  --color-background: #F4F2ED;
+  --color-surface: #FBF9F5;
+  --color-surface-elevated: #EFE9DF;
+  --color-border: #DDDCD5;
+  --color-border-subtle: #E8E5DE;
+  --color-foreground: #171412;
+  --color-muted: #77736C;
+  --color-accent: #189660;
+  --color-accent-bright: #2BD78E;
+  --color-accent-dim: #147A4E;
+  --color-accent-glow: rgba(43, 215, 142, 0.14);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
@@ -25,15 +36,12 @@
 
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(34, 197, 94, 0.12), transparent),
-      radial-gradient(ellipse 60% 40% at 100% 0%, rgba(34, 197, 94, 0.06), transparent);
     min-height: 100vh;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -58,7 +66,7 @@
 
     /* Optimize heavy shadow recalculations on mobile */
     .glow-ring {
-      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.15) !important;
+      box-shadow: 0 0 0 1px rgba(23, 20, 18, 0.08) !important;
     }
 
     /* Give sections content-visibility to avoid layout thrashing */
@@ -72,8 +80,8 @@
   }
 
   ::selection {
-    background: rgba(34, 197, 94, 0.35);
-    color: #fff;
+    background: rgba(43, 215, 142, 0.28);
+    color: #171412;
   }
 
   ::-webkit-scrollbar {
@@ -106,13 +114,13 @@
   }
 
   .glass {
-    @apply border border-border/60 bg-surface/80 backdrop-blur-xl;
+    @apply border border-border bg-surface/95;
   }
 
   .glow-ring {
     box-shadow:
-      0 0 0 1px rgba(34, 197, 94, 0.1),
-      0 0 40px -10px rgba(34, 197, 94, 0.25);
+      0 0 0 1px rgba(23, 20, 18, 0.06),
+      0 12px 28px -14px rgba(23, 20, 18, 0.10);
   }
 
   .section-container {

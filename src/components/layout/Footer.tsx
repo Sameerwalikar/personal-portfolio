@@ -18,14 +18,14 @@ export function Footer() {
   const { person } = portfolioData;
 
   return (
-    <footer className="w-full">
+    <footer className="w-full bg-background">
       <Card 
         hover={false}
-        className="w-full min-h-[500px] bg-black/[0.96] relative overflow-hidden rounded-none border-t border-x-0 border-b-0 border-border/60 p-0 flex flex-col md:flex-row"
+        className="w-full min-h-[500px] bg-surface relative overflow-hidden rounded-none border-t border-x-0 border-b-0 border-border p-0 flex flex-col md:flex-row"
       >
         <Spotlight
           className="-top-40 left-0 md:left-60 md:-top-20"
-          fill="white"
+          fill="#2BD78E"
         />
         
         {/* Main Content Area */}
@@ -33,15 +33,15 @@ export function Footer() {
           
           {/* Left content (Text and Info) */}
           <div className="flex-1 p-8 md:p-12 relative z-10 flex flex-col justify-center text-center md:text-left">
-            <h1 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
+            <h1 className="text-4xl md:text-5xl font-bold text-foreground">
               Thanks for Visiting
             </h1>
-            <p className="mt-4 text-neutral-300 max-w-lg text-sm md:text-base mx-auto md:mx-0">
+            <p className="mt-4 text-muted max-w-lg text-sm md:text-base mx-auto md:mx-0">
               {"I appreciate you taking the time to explore my work. Let's build something great together."}
             </p>
 
             {/* Existing footer content adapted for the new layout */}
-            <div className="mt-8 pt-6 border-t border-white/10 w-full flex flex-col gap-4 items-center md:items-start">
+            <div className="mt-8 pt-6 border-t border-border w-full flex flex-col gap-4 items-center md:items-start">
               <div>
                 <p className="font-semibold text-foreground">{person.fullName}</p>
                 <p className="mt-1 text-sm text-muted">

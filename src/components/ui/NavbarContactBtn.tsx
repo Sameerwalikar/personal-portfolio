@@ -44,16 +44,16 @@ const StyledWrapper = styled.div`
     font-size: 14px;
     border-radius: 500px;
     overflow: hidden;
-    background: #22c55e;
-    color: ghostwhite;
+    background: var(--portfolio-accent, #2bd78e);
+    color: var(--portfolio-text, #171412);
     text-decoration: none;
-    box-shadow: 0 0 20px rgba(34, 197, 94, 0.35);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid rgba(23, 20, 18, 0.12);
+    transition: transform 0.2s ease, background-color 0.2s ease;
   }
 
   a:hover {
     transform: scale(1.02);
-    box-shadow: 0 0 28px rgba(34, 197, 94, 0.55);
+    background: var(--portfolio-accent-hover, #20b978);
   }
 
   a:active {
@@ -68,7 +68,7 @@ const StyledWrapper = styled.div`
   }
 
   a:hover span {
-    color: #050a07;
+    color: var(--portfolio-text, #171412);
   }
 
   a::before,
@@ -83,7 +83,7 @@ const StyledWrapper = styled.div`
 
   a::before {
     content: "";
-    background: #050a07;
+    background: var(--portfolio-accent-soft, #e1f3e9);
     width: 125%;
     left: -12%;
     transform: skew(30deg);

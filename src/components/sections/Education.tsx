@@ -28,7 +28,7 @@ function TabButton({
       className={cn(
         "relative flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium transition-all duration-300",
         active
-          ? "bg-accent text-background shadow-[0_0_20px_rgba(34,197,94,0.3)]"
+          ? "bg-[#2BD78E] text-[#171412]"
           : "text-muted hover:text-foreground hover:bg-surface-elevated",
       )}
     >

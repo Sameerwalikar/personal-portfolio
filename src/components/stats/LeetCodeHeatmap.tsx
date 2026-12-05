@@ -11,13 +11,13 @@ interface CalendarData {
   streak: number;
 }
 
-/* ─── Color scale matching LeetCode palette on dark background ── */
+/* ─── Color scale matching cream-and-green palette ────────────── */
 function getColor(count: number): string {
-  if (count === 0)  return "rgba(255,255,255,0.05)";
-  if (count <= 1)   return "#1a3d2b";
-  if (count <= 3)   return "#1e6b3a";
-  if (count <= 6)   return "#22c55e";
-  return "#4ade80";
+  if (count === 0)  return "#EFE9DF";
+  if (count <= 1)   return "#E1F3E9";
+  if (count <= 3)   return "#8BE4BF";
+  if (count <= 6)   return "#2BD78E";
+  return "#189660";
 }
 
 function getTooltip(dateStr: string, count: number): string {
